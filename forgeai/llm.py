@@ -1,6 +1,6 @@
 """Thin LLM client (Ollama or any OpenAI-compatible server) with JSON repair + budget tracking."""
 from __future__ import annotations
-import json, time, urllib.request
+import json, os, time, urllib.error, urllib.request
 
 
 class LLMError(RuntimeError):
@@ -26,8 +26,10 @@ def extract_json(text: str):
 
 class LLM:
     def __init__(self, model="qwen2.5:3b-instruct", backend="ollama", base_url=None,
-                 timeout=180, max_calls=None):
+                 timeout=180, max_calls=None, api_key=None):
         self.model, self.backend, self.timeout, self.max_calls = model, backend, timeout, max_calls
+        # bearer token for hosted OpenAI-compatible APIs (Groq/OpenRouter/OpenAI); local Ollama needs none
+        self.api_key = api_key or (os.environ.get("OPENAI_API_KEY") if backend == "openai" else None)
         self.base_url = (base_url or ("http://localhost:11434" if backend == "ollama"
                                       else "http://localhost:11434/v1")).rstrip("/")
         self.calls = 0
@@ -40,13 +42,28 @@ class LLM:
                 "chars_in": self.chars_in, "chars_out": self.chars_out}
 
     def _post(self, path, payload):
-        req = urllib.request.Request(self.base_url + path, data=json.dumps(payload).encode(),
-                                     headers={"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                return json.loads(r.read())
-        except Exception as e:
-            raise LLMError(f"LLM request failed: {e}") from e
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        last = None
+        for attempt in range(4):                       # free tiers rate-limit (429) and hiccup (5xx): back off and retry
+            req = urllib.request.Request(self.base_url + path, data=json.dumps(payload).encode(), headers=headers)
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                last = e
+                if e.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                    break
+                try:
+                    wait = float(e.headers.get("Retry-After", 0))
+                except (TypeError, ValueError):
+                    wait = 0
+                time.sleep(min(30.0, wait or 2.0 * (attempt + 1)))
+            except Exception as e:
+                last = e
+                break
+        raise LLMError(f"LLM request failed: {last}") from last
 
     def chat(self, system: str, user: str, task: str = "generic", temperature: float = 0.0,
              json_mode: bool = False) -> str:

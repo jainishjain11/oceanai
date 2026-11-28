@@ -1,0 +1,17 @@
+[server]
+headless = true
+# Needed so file uploads work behind Hugging Face Spaces' iframe/proxy. On a private network you may re-enable both.
+enableCORS = false
+enableXsrfProtection = false
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F4F6"
+textColor = "#111827"
+font = "sans serif"

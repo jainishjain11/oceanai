@@ -1,6 +1,4 @@
-﻿.venv/
 __pycache__/
-*.pyc
-*.pyo
 .pytest_cache/
-_smoke_test/
+.streamlit/secrets.toml
+runs/live-*/

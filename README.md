@@ -9,10 +9,10 @@ judge self-test + live canaries, holdout against overfitting, deterministic conf
 
 ## Setup
 ```bash
-pip install -r requirements.txt            # pypdf (PDF input) + pytest
+pip install -r requirements.txt            # pypdf (PDF input) + pytest + streamlit (web UI only; the CLI needs none of it)
 ollama pull qwen2.5:3b-instruct && ollama pull llama3.2:3b
 python scripts/build_demo_docs.py          # (re)builds examples/hr_docs and examples/spares_docs (already committed)
-python -m pytest -q tests                  # 35 offline tests (MockLLM)
+python -m pytest -q tests                  # 46 offline tests (MockLLM; UI tests need streamlit, else skipped)
 ```
 ## Run
 ```bash
@@ -33,6 +33,30 @@ Flags: `--mock` offline plumbing run · `--max-calls N` agent-LLM budget (loop s
 6. **Judge** (`judge.py`): deterministic facts/grounding/citations (+ quote-verified LLM upgrade), self-test, and **2 canaries on every pass** (subtle unsupported claim, false refusal) -> `JUDGE_DRIFT` halts the loop.
 7. **Critic-optimizer** (`optimizer.py`): optimises on the 80% only; 4 failure categories; targeted fixes; revert on regression; max 3 iterations.
 8. **Report** (`report.py`): iteration scorecard, **blind holdout at baseline and final** (`OVERFIT_SUSPECTED` flag), remaining failures + why, tools justified/stripped, conflicts, limitations.
+
+## Live Web UI & Cloud Deployment (v2.1)
+`app.py` is a Streamlit dashboard with three tabs: **Demo Explorer** (committed `runs/hr` + `runs/spares`: report, gap diff,
+conflicts, scorecard, blind holdout, judge canary, eval set, per-case results; no key needed), **Chat Runner** (any built agent,
+with a retrieval & tool trace toggle), and **Live Agent Factory** (brief + 1-5 uploads, `--strict` / human checkpoint /
+max iterations, live log, downloads). The `forgeai/` package never imports Streamlit; CLI users do not need it.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py                       # http://localhost:8501
+```
+**LLM config** (priority: sidebar > `st.secrets` > environment): `OPENAI_API_KEY`, `OPENAI_BASE_URL` (default Groq
+`https://api.groq.com/openai/v1`; OpenRouter works too), `FORGEAI_MODEL` (default `llama-3.1-8b-instant`; override if your
+provider renamed it), `FORGEAI_JUDGE_MODEL` (optional second model). **No key = automatic MockLLM fallback with a banner**,
+so a hosted link never crashes. Local Ollama is unchanged: use the CLI.
+Other env vars: `FORGEAI_RUNS_DIR` (default `runs`), `FORGEAI_WORKDIR` (live builds, default system temp).
+
+**Streamlit Community Cloud:** push the repo (with `runs/hr` and `runs/spares` committed) to GitHub -> share.streamlit.io ->
+New app -> main file `app.py` -> Advanced settings > Secrets: paste `.streamlit/secrets.toml.example` with your key.
+**Hugging Face Spaces:** create a Space with SDK *Docker*, push this repo with `README_HF.md` as the Space's `README.md`
+(commands inside that file), add secrets in Space settings. The `Dockerfile` serves on port 7860.
+Notes: live builds are rate-limit friendly (auto-retry on 429, per-build call budget in the sidebar); free-tier disks are
+ephemeral, so live builds vanish on restart (download the zip); `enableXsrfProtection=false` in `.streamlit/config.toml` is
+required for uploads behind the HF proxy, so remove it for private deployments.
 
 ## Artifacts per run
 `inventory.json` · `conflicts.json` · `gap_diff.{json,md}` · `requirements.{json,md}` · `agent.v0.json` · `agent.json` · `eval_set.json` (each case has `split`, `stratum`, source passages) ·
