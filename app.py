@@ -133,7 +133,28 @@ html, body, [class*="css"] {{
 header[data-testid="stHeader"] {{ background: transparent; height: 2.2rem; }}
 .block-container {{ padding-top: 1.2rem !important; padding-bottom: 2.5rem !important; max-width: 1380px; }}
 section[data-testid="stSidebar"] {{ background-color: var(--card); border-right: 1px solid var(--border); }}
-section[data-testid="stSidebar"] * {{ color: var(--text); }}
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p {{ color: var(--text); }}
+div[data-testid="stAlert"] {{
+  background-color: var(--card-alt) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}}
+div[data-testid="stAlert"] * {{ color: var(--text) !important; }}
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div,
+textarea {{
+  background-color: var(--card) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}}
+div[data-baseweb="select"] span,
+div[data-baseweb="select"] input {{
+  color: var(--text) !important;
+}}
 h1, h2, h3, h4, h5, h6, p, label, .stMarkdown {{ color: var(--text); }}
 .stCaption, [data-testid="stCaptionContainer"] * {{ color: var(--muted) !important; }}
 .fg-header {{
@@ -308,7 +329,7 @@ def _secrets() -> dict:
 
 def sidebar():
     st.sidebar.markdown("### 🛡️ ForgeAI Console")
-    theme = st.sidebar.radio("Theme", ["☀️ Day", "🌙 Night"], horizontal=True, key="theme_mode")
+    theme = st.sidebar.radio("Theme", ["🌙 Night", "☀️ Day"], horizontal=True, index=0, key="theme_mode")
     night = theme == "🌙 Night"
     st.sidebar.caption("Zero-Trust Agent Factory & Eval Suite")
     with st.sidebar.expander("LLM settings (optional)"):
