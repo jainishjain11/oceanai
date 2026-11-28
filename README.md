@@ -1,63 +1,137 @@
-# ForgeAI — Zero-Trust Agent Factory (v2)
-Give it a one-paragraph brief and a document folder. It audits the corpus, interviews the requester, generates an agent,
-generates its own stratified tests, judges them with a canary-guarded judge, fixes failures on an 80% split, and proves
-(or disproves) the fixes on a blind 20% holdout. Python stdlib only (3.10+); Ollama or any OpenAI-compatible server.
-The package and CLI are still `forgeai`.
+# ForgeAI — Zero-Trust Agent Factory
 
-**Zero-trust means:** no LLM output is believed until code verifies it (verbatim facts, whitelisted tools, quote-verified judge upgrades,
-judge self-test + live canaries, holdout against overfitting, deterministic conflict audit).
+**Brief + documents in; tested agent + honest evidence out.**  
+Give ForgeAI a one-paragraph brief and a document corpus. It audits the corpus for contradictions and unsupported claims, interviews the requester, builds a grounded agent with strictly justified tools, generates its own stratified evaluation suite, judges outputs with a canary-guarded evaluator, optimizes on an 80% split, and proves—or honestly disproves—generalization on a blind 20% holdout.
 
-## Setup
-```bash
-pip install -r requirements.txt            # pypdf (PDF input) + pytest + streamlit (web UI only; the CLI needs none of it)
-ollama pull qwen2.5:3b-instruct && ollama pull llama3.2:3b
-python scripts/build_demo_docs.py          # (re)builds examples/hr_docs and examples/spares_docs (already committed)
-python -m pytest -q tests                  # 46 offline tests (MockLLM; UI tests need streamlit, else skipped)
+> **Live Web Console:** [oceanai-forgeai.streamlit.app](https://oceanai-forgeai.streamlit.app)  
+> **Core Principle:** *No LLM output is trusted until deterministic code verifies it.*
+
+---
+
+## Why Zero-Trust? (Verification Guarantees)
+
+| Risk | Zero-Trust Mechanism | Implementation |
+| :--- | :--- | :--- |
+| **Hallucinated capabilities** | Pre-requirements **Groundability Audit** flags unsupported brief clauses (e.g., *dental insurance claims*) as `must_refuse` or aborts under `--strict`. | `inventory.py`, `groundability.py` |
+| **Unnecessary / unsafe tools** | **Tool Whitelist Gate** attaches a tool only if the LLM proposes it **and** a `must_answer` topic provides lexical evidence (`csv_lookup` also requires a CSV in corpus). | `tools.py`, `generator.py` |
+| **Silent document contradictions** | **Deterministic Conflict Audit** detects cross-document numeric/date discrepancies and stale files (>24 months), surfacing them at intake and injecting conflict-trap evals. | `conflicts.py`, `intake.py` |
+| **Self-grading / judge drift** | **Canary-Guarded Judge** runs deterministic fact/grounding/citation checks, a 72-check synthetic self-test, and **2 live canaries on every pass** (`JUDGE_DRIFT` halts optimization). | `judge.py` |
+| **Overfitting to evals** | **Stratified 80/20 Split**: the critic-optimizer only sees 80% (`opt`), reverts regressions, and scores the unseen 20% (`holdout`) at baseline and final, flagging `OVERFIT_SUSPECTED`. | `evalgen.py`, `optimizer.py`, `report.py` |
+
+---
+
+## 8-Stage Pipeline Architecture
+
+```mermaid
+flowchart LR
+    A["1. Inventory & Conflict Audit"] --> B["2. Intake (<=5 Qs)"]
+    B --> C["3. Groundability Guard"]
+    C --> D["4. Agent & Tool Gate"]
+    D --> E["5. Stratified Eval Gen (80/20)"]
+    E --> F["6. Canary-Guarded Judge"]
+    F --> G["7. Critic-Optimizer (80% only)"]
+    G -->|Revert on regression| G
+    G --> H["8. Blind Holdout & Report"]
 ```
-## Run
-```bash
-python -m forgeai build --brief "..." --docs examples/hr_docs --out runs/hr \
-    --model qwen2.5:3b-instruct --judge-model llama3.2:3b --auto        # exact demo commands: examples/briefs.md
-python -m forgeai chat runs/hr/agent.json --show-trace                    # generic runner for ANY produced definition
-python -m forgeai eval runs/hr/agent.json runs/hr/eval_set.json --split holdout   # regression mode (all|opt|holdout)
-```
-Flags: `--mock` offline plumbing run · `--max-calls N` agent-LLM budget (loop stops early) · `--approve-requirements` human checkpoint ·
-`--strict` abort on any ungrounded request · `--iters N` (default 3).
 
-## Pipeline (8 stages)
-1. **Corpus inventory + conflict audit + gap diff** (`inventory.py`, `conflicts.py`): topics, entities, dates, CSV columns; contradictions and stale/undated docs; brief clauses split into supported / supported-by-tool / unsupported, *before* requirements are written.
-2. **Intake** (`intake.py`): <=5 questions (capped in code); the first is a deterministic question about the top document conflict.
-3. **Groundability guard** (`groundability.py`): unsupported topics become must-refuse + refusal tests; abort if nothing is supported.
-4. **Generator** (`generator.py`, `tools.py`): prompt parts, retrieval config, output contract; a tool survives only if the model proposed it AND a must-answer topic needs it (CSV tool also needs a CSV).
-5. **Stratified evals** (`evalgen.py`): >=24 cases: single-doc, multi-doc, ambiguous, near-miss traps, off-topic/must-refuse, conflict traps. Facts verified verbatim; prompts in `prompts.py` and dumped per run. Deterministic 80/20 split.
-6. **Judge** (`judge.py`): deterministic facts/grounding/citations (+ quote-verified LLM upgrade), self-test, and **2 canaries on every pass** (subtle unsupported claim, false refusal) -> `JUDGE_DRIFT` halts the loop.
-7. **Critic-optimizer** (`optimizer.py`): optimises on the 80% only; 4 failure categories; targeted fixes; revert on regression; max 3 iterations.
-8. **Report** (`report.py`): iteration scorecard, **blind holdout at baseline and final** (`OVERFIT_SUSPECTED` flag), remaining failures + why, tools justified/stripped, conflicts, limitations.
+1. **Corpus Inventory & Conflict Audit** (`inventory.py`, `conflicts.py`): Extracts topics, entities, dates, quantities, and CSV schemas; flags cross-document contradictions (distinguishing supplier-vs-supplier scoped differences from true conflicts) and stale/undated docs.
+2. **Intake** (`intake.py`): Generates at most 5 clarifying questions (capped in code), deterministically leading with the top document conflict.
+3. **Groundability Guard** (`groundability.py`): Maps brief clauses against the corpus into `SUPPORTED`, `SUPPORTED_BY_TOOL`, `PARTIAL`, or `UNSUPPORTED` (quarantined to `must_refuse`).
+4. **Generator & Tool Gate** (`generator.py`, `tools.py`): Builds `agent.json` (system prompt, BM25 + coverage-gate retrieval config, output contract) and filters the 4-tool registry (`csv_lookup`, `calculator`, `weather_forecast`, `current_date`) with logged rationale and rejected tools.
+5. **Stratified Eval Generation** (`evalgen.py`, `prompts.py`): Guarantees `>= 24` test cases across 7 strata (`single_doc`, `multi_doc`, `ambiguous`, `conflict_trap`, `near_miss`, `off_topic`, `must_refuse`). Key facts are verbatim-verified against source passages; split deterministically 80/20.
+6. **Canary-Guarded Judge** (`judge.py`): Verifies expected facts, grounding, citations, and refusal behavior. Runs a 72-check synthetic self-test plus 2 live canary traps on every iteration.
+7. **Critic-Optimizer** (`optimizer.py`): Tunes `prompt.learned_rules` and `retrieval.min_coverage` on the 80% split only (up to 3 iterations), automatically reverting any iteration that regresses pass rate.
+8. **Blind Holdout & Reporting** (`report.py`): Evaluates baseline (`v0`) and final agents on the unseen 20% holdout, surfacing `OVERFIT_SUSPECTED` honestly alongside remaining failure modes (`prompt_defect`, `wrong_refusal`, `retrieval_miss`, `hallucination`).
 
-## Live Web UI & Cloud Deployment (v2.1)
-`app.py` is a Streamlit dashboard with three tabs: **Demo Explorer** (committed `runs/hr` + `runs/spares`: report, gap diff,
-conflicts, scorecard, blind holdout, judge canary, eval set, per-case results; no key needed), **Chat Runner** (any built agent,
-with a retrieval & tool trace toggle), and **Live Agent Factory** (brief + 1-5 uploads, `--strict` / human checkpoint /
-max iterations, live log, downloads). The `forgeai/` package never imports Streamlit; CLI users do not need it.
+---
 
+## Committed Evaluation Benchmarks
+
+Two end-to-end runs built with `qwen2.5:3b-instruct` (and deterministic judge) are committed under `runs/` for immediate inspection:
+
+| Run | Cases (Opt / Holdout) | Opt Pass Rate | Blind Holdout (20%) | Canary & Self-Test | Attached Tools | Key Audit Findings |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`runs/hr`** | 28 (22 / 6) | `41% → 59%` (**+18%**) | `50% → 33%` (`OVERFIT_SUSPECTED`) | `ok` · 72/72 passed | `none` | Detects all 5 planted HR policy conflicts across 4 markdown docs |
+| **`runs/spares`** | 29 (23 / 6) | `26% → 35%` (**+9%**) | `67% → 50%` (`OVERFIT_SUSPECTED`) | `ok` · 72/72 passed | `calculator`, `csv_lookup`, `weather_forecast` | Quarantines unsupported `dental insurance claims` (`0%` coverage); flags CSV/PDF price & lead-time conflicts + stale supplier terms |
+
+> **Why `OVERFIT_SUSPECTED` is a feature, not a bug:** When prompt rules tuned on 22–23 optimization cases fail to transfer to 6 unseen holdout cases, ForgeAI refuses to hide the regression and explicitly flags `OVERFIT_SUSPECTED` in `REPORT.md`, `scorecard.md`, and the UI KPI strip.
+
+---
+
+## Web Evaluation Console (`app.py`)
+
+The Streamlit console ([app.py](file:///d:/forgeai/app.py)) wraps the zero-trust pipeline without coupling `forgeai/` to Streamlit:
+- **Night / Day Theme Toggle:** Defaults to high-contrast Obsidian Slate (**Night**) with an instant **Day** studio light switch in the sidebar.
+- **Demo Explorer:** 4-card KPI strip, Altair charts (Iteration Score & Pass Rate Trajectory, Optimization vs. Blind Holdout, Performance by Eval Stratum, Failure Mode Distribution), Groundability & Conflict tables with coverage progress bars, Agent Blueprint & Prompt viewer, and filterable per-case Eval Inspector.
+- **Chat Runner:** Interactive testing for any built agent with **1-click evaluator prompts** (answerable lookup, tool/calculation, and refusal trap) and collapsible retrieval/tool verification traces.
+- **Live Agent Factory:** 2-column builder supporting custom briefs, 1–5 document uploads (`.pdf`, `.txt`, `.md`, `.csv`), `--strict`, `--approve-requirements` human checkpoint, real-time logs, and `.zip` artifact export.
+
+---
+
+## Quickstart
+
+### 1. Install & Run Tests
 ```bash
 pip install -r requirements.txt
-streamlit run app.py                       # http://localhost:8501
+python -m pytest -q tests
 ```
-**LLM config** (priority: sidebar > `st.secrets` > environment): `OPENAI_API_KEY`, `OPENAI_BASE_URL` (default Groq
-`https://api.groq.com/openai/v1`; OpenRouter works too), `FORGEAI_MODEL` (default `llama-3.1-8b-instant`; override if your
-provider renamed it), `FORGEAI_JUDGE_MODEL` (optional second model). **No key = automatic MockLLM fallback with a banner**,
-so a hosted link never crashes. Local Ollama is unchanged: use the CLI.
-Other env vars: `FORGEAI_RUNS_DIR` (default `runs`), `FORGEAI_WORKDIR` (live builds, default system temp).
+*(Core `forgeai/` requires Python 3.10+ stdlib only; `requirements.txt` adds `pypdf` for PDF parsing, `pytest` for tests, and `streamlit` for the web UI.)*
 
-**Streamlit Community Cloud:** push the repo (with `runs/hr` and `runs/spares` committed) to GitHub -> share.streamlit.io ->
-New app -> main file `app.py` -> Advanced settings > Secrets: paste `.streamlit/secrets.toml.example` with your key.
-**Hugging Face Spaces:** create a Space with SDK *Docker*, push this repo with `README_HF.md` as the Space's `README.md`
-(commands inside that file), add secrets in Space settings. The `Dockerfile` serves on port 7860.
-Notes: live builds are rate-limit friendly (auto-retry on 429, per-build call budget in the sidebar); free-tier disks are
-ephemeral, so live builds vanish on restart (download the zip); `enableXsrfProtection=false` in `.streamlit/config.toml` is
-required for uploads behind the HF proxy, so remove it for private deployments.
+### 2. Launch the Web Console
+```bash
+streamlit run app.py
+```
+If no `OPENAI_API_KEY` is configured, the UI automatically falls back to `MockLLM` with a Demo Mode banner so committed runs remain 100% inspectable and the app never crashes.
 
-## Artifacts per run
-`inventory.json` · `conflicts.json` · `gap_diff.{json,md}` · `requirements.{json,md}` · `agent.v0.json` · `agent.json` · `eval_set.json` (each case has `split`, `stratum`, source passages) ·
-`eval_generation_prompts.md` · `judge_selftest.json` · `iteration_{0..3}.json` · `iterations.json` · `final_results.json` · `holdout_results.json` · `scorecard.md` · `REPORT.md` · `docs/`
+### 3. Run the CLI
+```bash
+# Build an agent from a brief and document folder (exact demo commands in examples/briefs.md)
+python -m forgeai build --brief "..." --docs examples/hr_docs --out runs/hr \
+    --model qwen2.5:3b-instruct --judge-model llama3.2:3b --auto
+
+# Chat with any generated agent definition (with retrieval & tool trace)
+python -m forgeai chat runs/hr/agent.json --show-trace
+
+# Run regression evaluation on a specific split (all | opt | holdout)
+python -m forgeai eval runs/hr/agent.json runs/hr/eval_set.json --split holdout
+```
+Useful CLI flags: `--mock` (offline plumbing run), `--max-calls N` (LLM call budget), `--approve-requirements` (human checkpoint), `--strict` (abort on any ungrounded clause), `--iters N` (default `3`).
+
+---
+
+## Configuration & Deployment
+
+- **LLM Resolution Priority:** Sidebar overrides > `.streamlit/secrets.toml` > Environment variables (`OPENAI_API_KEY`, `OPENAI_BASE_URL` defaulting to Groq `https://api.groq.com/openai/v1`, `FORGEAI_MODEL` defaulting to `llama-3.1-8b-instant`, `FORGEAI_JUDGE_MODEL`).
+- **Storage Env Vars:** `FORGEAI_RUNS_DIR` (default `runs`), `FORGEAI_WORKDIR` (live builds, default system temp).
+- **Cloud Deployment:** Ready for **Streamlit Community Cloud** (`app.py` entrypoint, `.streamlit/secrets.toml.example`) and **Hugging Face Spaces / Docker** (`Dockerfile` serving port `7860`, `README_HF.md`).
+
+---
+
+## Repository Structure & Run Artifacts
+
+```text
+forgeai/                  # Core zero-trust package (no Streamlit dependency)
+  inventory.py            # Corpus indexing & gap diff
+  conflicts.py            # Cross-doc contradiction & staleness audit
+  intake.py               # <=5 clarifying questions
+  groundability.py        # Must-refuse quarantine & --strict guard
+  generator.py, tools.py  # Agent spec & 4-tool whitelist gate
+  evalgen.py, prompts.py  # Stratified >=24 case generator & 80/20 split
+  judge.py                # Deterministic + canary-guarded evaluator
+  optimizer.py, report.py # Critic-optimizer & honest holdout reporting
+  agent.py, cli.py        # Runtime agent & CLI (build, chat, eval)
+app.py                    # Streamlit evaluation console
+ui_helpers.py             # UI-independent helpers (unit-tested)
+examples/                 # hr_docs, spares_docs, briefs.md
+runs/                     # Committed benchmark runs (hr, spares)
+tests/                    # 46 automated tests (core + UI)
+```
+
+Each run directory outputs: `inventory.json`, `conflicts.json`, `gap_diff.{json,md}`, `requirements.{json,md}`, `agent.v0.json`, `agent.json`, `eval_set.json`, `eval_generation_prompts.md`, `judge_selftest.json`, `iteration_{0..3}.json`, `iterations.json`, `final_results.json`, `holdout_results.json`, `scorecard.md`, `REPORT.md`, and `docs/`.
+
+---
+
+## Known Limitations
+- **Lexical Retrieval & Grounding:** BM25 + coverage gating can miss semantic paraphrases; medium-confidence conflict heuristics may occasionally flag non-conflicting numeric spans.
+- **Small Holdout Variance:** A ~6-case 20% blind holdout is noisy (a single case flips pass rate by ~17%), which is why `OVERFIT_SUSPECTED` is surfaced transparently rather than hidden.
+- **Same-Family Eval Bias:** When `FORGEAI_JUDGE_MODEL` is unset, evaluation falls back to deterministic checks only; setting an independent judge model is recommended for production runs.
