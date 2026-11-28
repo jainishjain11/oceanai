@@ -1,4 +1,4 @@
-"""ForgeAI — Zero-Trust Agent Factory: Light-Mode Engineering & Eval Console.
+"""ForgeAI — Zero-Trust Agent Factory: Day/Night Engineering & Eval Console.
 Run:  streamlit run app.py        (the core `forgeai` package never imports Streamlit)"""
 import html
 import json
@@ -7,6 +7,8 @@ import re
 import sys
 import time
 
+import altair as alt
+import pandas as pd
 import streamlit as st
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -38,246 +40,152 @@ SAMPLE_PROMPTS = {
     ],
 }
 
+STRATUM_ORDER = ["single_doc", "multi_doc", "ambiguous", "conflict_trap", "near_miss", "off_topic", "must_refuse"]
 
-# ------------------------------------------------------------------ styling & html primitives
-def inject_css():
-    st.markdown("""
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-      html, body, [class*="css"] {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        color: #0F172A;
-      }
-      .stApp {
-        background-color: #F8FAFC;
-      }
-      #MainMenu, footer {visibility: hidden;}
-      header[data-testid="stHeader"] {
-        background: transparent;
-        height: 2.2rem;
-      }
-      .block-container {
-        padding-top: 1.25rem !important;
-        padding-bottom: 2.5rem !important;
-        max-width: 1380px;
-      }
-      section[data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
-      }
+# ------------------------------------------------------------------ theme & html helpers
+def _theme_tokens(dark: bool) -> dict:
+    if dark:
+        return {
+            "bg": "#0B1120",
+            "card": "#111827",
+            "card_alt": "#1E293B",
+            "border": "#1F2937",
+            "text": "#F1F5F9",
+            "muted": "#94A3B8",
+            "accent": "#38BDF8",
+            "indigo": "#818CF8",
+            "emerald": "#34D399",
+            "amber": "#FBBF24",
+            "coral": "#FB7185",
+            "badge_bg": "#1E293B",
+            "grid": "#1F2937",
+            "alert_red_bg": "#2A1215",
+            "alert_red_border": "#7F1D1D",
+            "alert_red_text": "#FCA5A5",
+            "alert_amber_bg": "#261B0A",
+            "alert_amber_border": "#78350F",
+            "alert_amber_text": "#FDE68A",
+        }
+    return {
+        "bg": "#F4F7FB",
+        "card": "#FFFFFF",
+        "card_alt": "#F8FAFC",
+        "border": "#DCE4F0",
+        "text": "#0F172A",
+        "muted": "#475569",
+        "accent": "#0284C7",
+        "indigo": "#4F46E5",
+        "emerald": "#059669",
+        "amber": "#D97706",
+        "coral": "#DC2626",
+        "badge_bg": "#F1F5F9",
+        "grid": "#E2E8F0",
+        "alert_red_bg": "#FEF2F2",
+        "alert_red_border": "#FECACA",
+        "alert_red_text": "#7F1D1D",
+        "alert_amber_bg": "#FFFBEB",
+        "alert_amber_border": "#FDE68A",
+        "alert_amber_text": "#78350F",
+    }
 
-      /* Header bar */
-      .fg-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 12px;
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 14px 20px;
-        margin-bottom: 14px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      }
-      .fg-title {
-        font-size: 1.28rem;
-        font-weight: 700;
-        color: #0F172A;
-        letter-spacing: -0.02em;
-        margin: 0;
-        line-height: 1.2;
-      }
-      .fg-sub {
-        font-size: 0.84rem;
-        color: #475569;
-        margin: 3px 0 0 0;
-      }
 
-      /* Status pills */
-      .fg-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px 10px;
-        border-radius: 9999px;
-        font-size: 0.74rem;
-        font-weight: 600;
-        line-height: 1.4;
-        border: 1px solid transparent;
-        white-space: nowrap;
-      }
-      .fg-pill-emerald { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
-      .fg-pill-amber   { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
-      .fg-pill-red     { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
-      .fg-pill-blue    { background: #F0F9FF; color: #0369A1; border-color: #BAE6FD; }
-      .fg-pill-slate   { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
+def md_html(markup: str):
+    """Strip per-line indentation so Markdown never interprets HTML blocks as <pre><code>."""
+    cleaned = "\n".join(line.lstrip() for line in markup.splitlines() if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
 
-      /* KPI grid */
-      .fg-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-        margin: 10px 0 14px 0;
-      }
-      @media (max-width: 980px) {
-        .fg-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      }
-      .fg-kpi-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 14px 16px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-      }
-      .fg-kpi-label {
-        font-size: 0.74rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #64748B;
-        margin-bottom: 6px;
-      }
-      .fg-kpi-val {
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #0F172A;
-        letter-spacing: -0.02em;
-        line-height: 1.25;
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .fg-kpi-sub {
-        font-size: 0.78rem;
-        color: #475569;
-        margin-top: 6px;
-        line-height: 1.35;
-      }
 
-      /* Surface cards */
-      .fg-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 16px 18px;
-        margin-bottom: 12px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-      }
-      .fg-card-title {
-        font-size: 0.92rem;
-        font-weight: 600;
-        color: #0F172A;
-        margin: 0 0 10px 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .fg-alert-red {
-        background: #FEF2F2;
-        border: 1px solid #FECACA;
-        border-left: 4px solid #DC2626;
-        border-radius: 8px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
-      }
-      .fg-alert-amber {
-        background: #FFFBEB;
-        border: 1px solid #FDE68A;
-        border-left: 4px solid #D97706;
-        border-radius: 8px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
-      }
-
-      /* Progress bars */
-      .fg-bar-row {
-        margin-bottom: 10px;
-      }
-      .fg-bar-meta {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 0.82rem;
-        margin-bottom: 4px;
-        color: #0F172A;
-      }
-      .fg-bar-track {
-        width: 100%;
-        height: 8px;
-        background: #E2E8F0;
-        border-radius: 9999px;
-        overflow: hidden;
-      }
-      .fg-bar-fill {
-        height: 100%;
-        border-radius: 9999px;
-        background: #0284C7;
-      }
-      .fg-bar-fill-reverted { background: #94A3B8; }
-      .fg-bar-fill-good { background: #059669; }
-
-      /* Tabs & Buttons */
-      .stTabs [data-baseweb="tab-list"] {
-        gap: 6px;
-        border-bottom: 1px solid #E2E8F0;
-        padding-bottom: 2px;
-      }
-      .stTabs [data-baseweb="tab"] {
-        background: transparent;
-        border-radius: 6px 6px 0 0;
-        padding: 8px 14px;
-        font-size: 0.86rem;
-        font-weight: 500;
-        color: #475569;
-      }
-      .stTabs [aria-selected="true"] {
-        color: #0284C7 !important;
-        font-weight: 600;
-      }
-      .stButton > button {
-        border-radius: 8px;
-        border: 1px solid #CBD5E1;
-        font-weight: 500;
-        font-size: 0.84rem;
-      }
-      .stButton > button[kind="primary"] {
-        background-color: #0284C7;
-        border-color: #0284C7;
-        color: #FFFFFF;
-      }
-      .stDownloadButton > button {
-        border-radius: 8px;
-        border: 1px solid #CBD5E1;
-        font-size: 0.82rem;
-        font-weight: 500;
-      }
-      div[data-testid="stExpander"] {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-      }
-      code, pre {
-        font-family: 'JetBrains Mono', monospace;
-      }
-      .fg-mono-box {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 12px 14px;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.78rem;
-        line-height: 1.5;
-        color: #0F172A;
-        white-space: pre-wrap;
-        max-height: 360px;
-        overflow-y: auto;
-      }
-    </style>
-    """, unsafe_allow_html=True)
+def inject_css(dark: bool):
+    t = _theme_tokens(dark)
+    pill_styles = (
+        ".fg-pill-emerald { background: #064E3B; color: #34D399; border-color: #065F46; }"
+        ".fg-pill-amber { background: #451A03; color: #FBBF24; border-color: #78350F; }"
+        ".fg-pill-red { background: #4C0519; color: #FB7185; border-color: #881337; }"
+        ".fg-pill-blue { background: #0C4A6E; color: #38BDF8; border-color: #075985; }"
+        ".fg-pill-slate { background: #1E293B; color: #CBD5E1; border-color: #334155; }"
+        if dark else
+        ".fg-pill-emerald { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }"
+        ".fg-pill-amber { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }"
+        ".fg-pill-red { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }"
+        ".fg-pill-blue { background: #F0F9FF; color: #0369A1; border-color: #BAE6FD; }"
+        ".fg-pill-slate { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }"
+    )
+    css = f"""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {{
+  --bg: {t['bg']};
+  --card: {t['card']};
+  --card-alt: {t['card_alt']};
+  --border: {t['border']};
+  --text: {t['text']};
+  --muted: {t['muted']};
+  --accent: {t['accent']};
+  --badge-bg: {t['badge_bg']};
+}}
+html, body, [class*="css"] {{
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text);
+}}
+.stApp {{ background-color: var(--bg); color: var(--text); }}
+#MainMenu, footer {{ visibility: hidden; }}
+header[data-testid="stHeader"] {{ background: transparent; height: 2.2rem; }}
+.block-container {{ padding-top: 1.2rem !important; padding-bottom: 2.5rem !important; max-width: 1380px; }}
+section[data-testid="stSidebar"] {{ background-color: var(--card); border-right: 1px solid var(--border); }}
+section[data-testid="stSidebar"] * {{ color: var(--text); }}
+h1, h2, h3, h4, h5, h6, p, label, .stMarkdown {{ color: var(--text); }}
+.stCaption, [data-testid="stCaptionContainer"] * {{ color: var(--muted) !important; }}
+.fg-header {{
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}}
+.fg-title {{ font-size: 1.28rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; margin: 0; line-height: 1.2; }}
+.fg-sub {{ font-size: 0.84rem; color: var(--muted); margin: 3px 0 0 0; }}
+.fg-pill {{
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px;
+  font-size: 0.74rem; font-weight: 600; line-height: 1.4; border: 1px solid transparent; white-space: nowrap;
+}}
+{pill_styles}
+.fg-kpi-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 10px 0 14px 0; }}
+@media (max-width: 980px) {{ .fg-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+.fg-kpi-card {{
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}}
+.fg-kpi-label {{ font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }}
+.fg-kpi-val {{ font-size: 1.32rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; line-height: 1.25; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }}
+.fg-kpi-sub {{ font-size: 0.78rem; color: var(--muted); margin-top: 6px; line-height: 1.35; }}
+.fg-card {{
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}}
+.fg-card-title {{ font-size: 0.92rem; font-weight: 600; color: var(--text); margin: 0 0 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+.fg-alert-red {{
+  background: {t['alert_red_bg']}; border: 1px solid {t['alert_red_border']}; border-left: 4px solid {t['coral']};
+  border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; color: {t['alert_red_text']};
+}}
+.fg-alert-amber {{
+  background: {t['alert_amber_bg']}; border: 1px solid {t['alert_amber_border']}; border-left: 4px solid {t['amber']};
+  border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; color: {t['alert_amber_text']};
+}}
+.stTabs [data-baseweb="tab-list"] {{ gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 2px; }}
+.stTabs [data-baseweb="tab"] {{ background: transparent; border-radius: 6px 6px 0 0; padding: 8px 14px; font-size: 0.86rem; font-weight: 500; color: var(--muted); }}
+.stTabs [aria-selected="true"] {{ color: var(--accent) !important; font-weight: 600; }}
+.stButton > button {{ border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 500; font-size: 0.84rem; }}
+.stButton > button[kind="primary"] {{ background-color: var(--accent); border-color: var(--accent); color: #FFFFFF; }}
+.stDownloadButton > button {{ border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.82rem; font-weight: 500; }}
+div[data-testid="stExpander"] {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; }}
+code, pre {{ font-family: 'JetBrains Mono', monospace; }}
+.fg-mono-box {{
+  background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; color: var(--text);
+  white-space: pre-wrap; max-height: 360px; overflow-y: auto;
+}}
+</style>
+"""
+    st.markdown(css, unsafe_allow_html=True)
 
 
 def esc(val) -> str:
@@ -292,12 +200,31 @@ def pct(x) -> str:
     return "n/a" if x is None else f"{x:.0%}"
 
 
-def table(rows):
-    """st.dataframe across Streamlit versions (width='stretch' is new; use_container_width is deprecated)."""
+def table(rows, column_config=None):
+    """st.dataframe across Streamlit versions with optional column_config."""
     try:
-        st.dataframe(rows, width="stretch", hide_index=True)
+        st.dataframe(rows, width="stretch", hide_index=True, column_config=column_config)
     except TypeError:
-        st.dataframe(rows, use_container_width=True)
+        st.dataframe(rows, use_container_width=True, column_config=column_config)
+
+
+def style_chart(chart: alt.Chart, dark: bool) -> alt.Chart:
+    t = _theme_tokens(dark)
+    return (
+        chart.configure(background="transparent")
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor=t["muted"], titleColor=t["muted"], gridColor=t["grid"], domainColor=t["border"])
+        .configure_legend(labelColor=t["text"], titleColor=t["muted"])
+        .configure_title(color=t["text"], fontSize=13, anchor="start")
+    )
+
+
+def render_chart(chart: alt.Chart, dark: bool):
+    styled = style_chart(chart, dark)
+    try:
+        st.altair_chart(styled, use_container_width=True)
+    except TypeError:
+        st.altair_chart(styled)
 
 
 # ------------------------------------------------------------------ parsing helpers for run artifacts
@@ -323,10 +250,14 @@ def _parse_gap_diff(md: str | None) -> dict:
         if section and s.startswith("|") and not s.startswith("|---") and not s.lower().startswith("| request"):
             parts = [p.strip() for p in s.strip("|").split("|")]
             if len(parts) >= 5:
+                try:
+                    cov = float(parts[2])
+                except ValueError:
+                    cov = 0.0
                 out[section].append({
                     "request": parts[0],
-                    "status": parts[1],
-                    "coverage": parts[2],
+                    "status": parts[1].upper(),
+                    "coverage": cov,
                     "missing_terms": parts[3],
                     "evidence": parts[4],
                 })
@@ -334,7 +265,7 @@ def _parse_gap_diff(md: str | None) -> dict:
 
 
 def _extract_failure_counts(run: dict) -> dict[str, int]:
-    """Extract failure category counts from REPORT.md or iterations."""
+    """Extract failure category counts from REPORT.md or final_results."""
     counts: dict[str, int] = {}
     rep = run.get("report") or ""
     for cat in ("prompt_defect", "wrong_refusal", "retrieval_miss", "hallucination"):
@@ -377,6 +308,8 @@ def _secrets() -> dict:
 
 def sidebar():
     st.sidebar.markdown("### 🛡️ ForgeAI Console")
+    theme = st.sidebar.radio("Theme", ["☀️ Day", "🌙 Night"], horizontal=True, key="theme_mode")
+    night = theme == "🌙 Night"
     st.sidebar.caption("Zero-Trust Agent Factory & Eval Suite")
     with st.sidebar.expander("LLM settings (optional)"):
         ov = {
@@ -388,33 +321,30 @@ def sidebar():
         budget = st.number_input("LLM call budget per live build (0 = unlimited)", 0, 5000, 400, step=50)
     cfg = H.resolve_llms(os.environ, _secrets(), ov)
     st.sidebar.divider()
-    if cfg.mock:
-        st.sidebar.warning("Demo Mode active (MockLLM). Committed runs are fully inspectable; add an API key above for live LLM inference.")
-    else:
-        st.sidebar.success(f"Live LLM: `{cfg.model}`")
-    return cfg, int(budget) or None
+    (st.sidebar.warning if cfg.mock else st.sidebar.success)(cfg.banner())
+    return cfg, int(budget) or None, night
 
 
-def render_header(cfg):
+def render_header(cfg, dark: bool):
     if cfg.mock:
         status_pill = pill("Demo Mode · MockLLM", "amber")
     else:
         host = cfg.base_url.split("//")[-1].split("/")[0]
         judge = f" · Judge: {cfg.judge_model}" if cfg.judge_model else ""
         status_pill = pill(f"Live LLM: {cfg.model} ({host}{judge})", "emerald")
-    st.markdown(f"""
+    mode_pill = pill("🌙 Night" if dark else "☀️ Day", "blue" if dark else "slate")
+    md_html(f"""
     <div class="fg-header">
       <div>
         <div class="fg-title">🛡️ ForgeAI — Zero-Trust Agent Factory</div>
         <div class="fg-sub">Brief + documents in; tested agent + honest evidence out. Every claim, tool call, and refusal is verified by code.</div>
       </div>
-      <div>{status_pill}</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">{mode_pill} {status_pill}</div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 def render_kpi_strip(run: dict, s: dict):
-    # 1. Optimization Pass Rate
     opt_delta = None if (s["opt_base"] is None or s["opt_final"] is None) else (s["opt_final"] - s["opt_base"])
     opt_val = f"{pct(s['opt_base'])} → {pct(s['opt_final'])}" if s["opt_base"] is not None else "n/a"
     opt_badge = ""
@@ -422,7 +352,6 @@ def render_kpi_strip(run: dict, s: dict):
         tone = "emerald" if opt_delta > 0 else ("red" if opt_delta < 0 else "slate")
         opt_badge = pill(f"{opt_delta:+.0%}", tone)
 
-    # 2. Blind Holdout
     hold_val = f"{pct(s['hold_base'])} → {pct(s['hold_final'])}" if s["hold_final"] is not None else "n/a"
     if s["overfit"] is True:
         hold_badge = pill("OVERFIT_SUSPECTED", "amber")
@@ -433,13 +362,11 @@ def render_kpi_strip(run: dict, s: dict):
     hold_delta = None if (s["hold_base"] is None or s["hold_final"] is None) else (s["hold_final"] - s["hold_base"])
     hold_sub = f"Delta {hold_delta:+.0%} on {s['n_holdout'] or 0} unseen holdout cases" if hold_delta is not None else "Unseen 20% evaluation split"
 
-    # 3. Eval Coverage & Canary
     canary = s["canary"]
     canary_tone = "emerald" if canary == "ok" else ("red" if canary == "JUDGE_DRIFT" else "slate")
     canary_label = "CANARY OK" if canary == "ok" else canary
     selftest = "Self-test passed" if s["selftest_ok"] else ("Self-test FAILED" if s["selftest_ok"] is False else "Self-test n/a")
 
-    # 4. Zero-Trust Guardrails
     tools_str = ", ".join(s["tools"]) if s["tools"] else "none"
     gap = _parse_gap_diff(run.get("gap_diff"))
     n_quarantined = len(gap["unsupported"])
@@ -447,7 +374,7 @@ def render_kpi_strip(run: dict, s: dict):
     quar_tone = "red" if n_quarantined > 0 else "emerald"
     quar_badge = pill(f"{n_quarantined} quarantined gap{'s' if n_quarantined != 1 else ''}", quar_tone)
 
-    st.markdown(f"""
+    md_html(f"""
     <div class="fg-kpi-grid">
       <div class="fg-kpi-card">
         <div class="fg-kpi-label">Optimization Pass Rate (80%)</div>
@@ -470,121 +397,140 @@ def render_kpi_strip(run: dict, s: dict):
         <div class="fg-kpi-sub">{quar_badge} · {n_docs} indexed docs</div>
       </div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 # ------------------------------------------------------------------ tab 1: explorer
-def _render_overview_tab(run: dict, s: dict):
+def _render_overview_tab(run: dict, s: dict, dark: bool):
+    t = _theme_tokens(dark)
     its = run.get("iterations") or []
-    hold = run.get("holdout") or {}
 
-    # Side-by-side Optimization vs Blind Holdout comparison
-    c1, c2 = st.columns(2)
-    with c1:
-        opt_base_agg = its[0]["agg"] if its else {}
-        opt_fin_agg = (its[-2]["agg"] if len(its) > 1 and its[-1].get("reverted") else its[-1]["agg"]) if its else {}
-        st.markdown(f"""
-        <div class="fg-card">
-          <div class="fg-card-title">
-            <span>Optimization Split (80%)</span>
-            {pill(f"n={opt_fin_agg.get('n', 'n/a')}", "blue")}
-          </div>
-          <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:4px;">
-            <div><div class="fg-kpi-label">Baseline (v0)</div><div style="font-size:1.2rem;font-weight:700;">{pct(s['opt_base'])}</div><div class="fg-kpi-sub">mean {opt_base_agg.get('mean_score', 'n/a')}</div></div>
-            <div><div class="fg-kpi-label">Final</div><div style="font-size:1.2rem;font-weight:700;">{pct(s['opt_final'])}</div><div class="fg-kpi-sub">mean {opt_fin_agg.get('mean_score', 'n/a')}</div></div>
-          </div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with c2:
-        hb = hold.get("baseline", {})
-        hf = hold.get("final", {})
-        verdict = pill("OVERFIT_SUSPECTED", "amber") if s["overfit"] else (pill("GENERALIZED", "emerald") if s["overfit"] is False else pill("N/A", "slate"))
-        st.markdown(f"""
-        <div class="fg-card">
-          <div class="fg-card-title">
-            <span>Blind Holdout Split (20% Unseen)</span>
-            {verdict}
-          </div>
-          <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:4px;">
-            <div><div class="fg-kpi-label">Baseline (v0)</div><div style="font-size:1.2rem;font-weight:700;">{pct(s['hold_base'])}</div><div class="fg-kpi-sub">mean {hb.get('mean_score', 'n/a')}</div></div>
-            <div><div class="fg-kpi-label">Final</div><div style="font-size:1.2rem;font-weight:700;">{pct(s['hold_final'])}</div><div class="fg-kpi-sub">mean {hf.get('mean_score', 'n/a')}</div></div>
-          </div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    # Iteration progression visual bars + failure category pills
-    col_l, col_r = st.columns([3, 2])
-    with col_l:
-        bars_html = ['<div class="fg-card"><div class="fg-card-title"><span>Iteration Progression</span></div>']
+    # Row 1: Chart 1 (Iteration Trajectory) & Chart 2 (Optimization vs Blind Holdout)
+    c_left, c_right = st.columns([3, 2], gap="medium")
+    with c_left:
+        st.markdown("##### Iteration Score & Pass Rate Trajectory")
         if not its:
-            bars_html.append('<div class="fg-kpi-sub">No iteration telemetry available.</div>')
+            st.info("No iteration telemetry available.")
         else:
+            rows = []
             for it in its:
-                idx = it["iteration"]
-                pr = it["agg"]["pass_rate"]
-                ms = it["agg"]["mean_score"]
-                rev = bool(it.get("reverted"))
-                drift = bool(it.get("judge_drift"))
-                badges = []
-                if idx == 0:
-                    badges.append(pill("BASELINE", "slate"))
-                elif rev:
-                    badges.append(pill("REVERTED", "amber"))
-                else:
-                    badges.append(pill("ACCEPTED", "emerald"))
-                if drift:
-                    badges.append(pill("JUDGE_DRIFT", "red"))
-                fill_cls = "fg-bar-fill-reverted" if rev else ("fg-bar-fill-good" if pr >= 0.5 else "fg-bar-fill")
-                changes = ", ".join(c["param"] for c in it.get("changes", [])) or "initial config"
-                bars_html.append(f"""
-                <div class="fg-bar-row">
-                  <div class="fg-bar-meta">
-                    <span><strong>iter {idx}</strong> · <span style="color:#475569;">{esc(changes)}</span></span>
-                    <span><strong>{pr:.0%}</strong> (mean {ms:.3f}) {' '.join(badges)}</span>
-                  </div>
-                  <div class="fg-bar-track"><div class="fg-bar-fill {fill_cls}" style="width:{max(2, int(pr * 100))}%;"></div></div>
-                </div>
-                """)
-        bars_html.append("</div>")
-        st.markdown("".join(bars_html), unsafe_allow_html=True)
-
-    with col_r:
-        f_counts = _extract_failure_counts(run)
-        pills_html = []
-        tone_map = {"prompt_defect": "blue", "wrong_refusal": "amber", "retrieval_miss": "slate", "hallucination": "red"}
-        for cat in ("prompt_defect", "wrong_refusal", "retrieval_miss", "hallucination"):
-            cnt = f_counts.get(cat, 0)
-            pills_html.append(pill(f"{cat}: {cnt}", tone_map[cat] if cnt > 0 else "slate"))
-
-        by_type = (opt_fin_agg.get("by_type") or {}) if its else {}
-        type_rows = []
-        for tname, stats in by_type.items():
-            n_t, p_t = stats.get("n", 0), stats.get("passed", 0)
-            rate = (p_t / n_t) if n_t else 0.0
-            type_rows.append(
-                f'<div class="fg-bar-row"><div class="fg-bar-meta"><span>{esc(tname)}</span><span>{p_t}/{n_t} ({rate:.0%})</span></div>'
-                f'<div class="fg-bar-track"><div class="fg-bar-fill" style="width:{max(2, int(rate * 100)) if p_t else 0}%;"></div></div></div>'
+                lbl = f"iter {it['iteration']}" + (" (reverted)" if it.get("reverted") else "")
+                rows.append({
+                    "Iteration": lbl,
+                    "order": it["iteration"],
+                    "Pass Rate (%)": round(it["agg"]["pass_rate"] * 100, 1),
+                    "Mean Judge Score (%)": round(it["agg"]["mean_score"] * 100, 1),
+                    "Status": "Reverted" if it.get("reverted") else ("Baseline" if it["iteration"] == 0 else "Accepted"),
+                })
+            df_it = pd.DataFrame(rows)
+            df_melt = df_it.melt(id_vars=["Iteration", "order", "Status"], value_vars=["Pass Rate (%)", "Mean Judge Score (%)"],
+                                 var_name="Metric", value_name="Score")
+            bars = alt.Chart(df_melt).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4).encode(
+                x=alt.X("Iteration:N", sort=alt.SortField("order"), title=None, axis=alt.Axis(labelAngle=0)),
+                xOffset="Metric:N",
+                y=alt.Y("Score:Q", scale=alt.Scale(domain=[0, 100]), title="Score (%)"),
+                color=alt.Color("Metric:N", scale=alt.Scale(domain=["Pass Rate (%)", "Mean Judge Score (%)"],
+                                                            range=[t["accent"], t["indigo"]]),
+                                legend=alt.Legend(orient="top", title=None)),
+                tooltip=["Iteration", "Metric", "Score", "Status"],
             )
-        st.markdown(f"""
-        <div class="fg-card">
-          <div class="fg-card-title"><span>Failure Breakdown &amp; Case Types</span></div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">{''.join(pills_html)}</div>
-          {''.join(type_rows) or '<div class="fg-kpi-sub">No per-type breakdown available.</div>'}
-        </div>
-        """, unsafe_allow_html=True)
+            reverted_pts = alt.Chart(df_it[df_it["Status"] == "Reverted"]).mark_point(
+                shape="diamond", size=140, filled=True, color=t["coral"]
+            ).encode(
+                x=alt.X("Iteration:N", sort=alt.SortField("order")),
+                y=alt.Y("Pass Rate (%):Q"),
+                tooltip=["Iteration", "Pass Rate (%)", "Status"],
+            )
+            render_chart((bars + reverted_pts).properties(height=270), dark)
+
+    with c_right:
+        st.markdown("##### Optimization (80%) vs. Blind Holdout (20%)")
+        comp_rows = [
+            {"Split": "Optimization (80%)", "Stage": "Baseline (v0)", "Pass Rate (%)": round((s["opt_base"] or 0) * 100, 1)},
+            {"Split": "Optimization (80%)", "Stage": "Final", "Pass Rate (%)": round((s["opt_final"] or 0) * 100, 1)},
+            {"Split": "Blind Holdout (20%)", "Stage": "Baseline (v0)", "Pass Rate (%)": round((s["hold_base"] or 0) * 100, 1)},
+            {"Split": "Blind Holdout (20%)", "Stage": "Final", "Pass Rate (%)": round((s["hold_final"] or 0) * 100, 1)},
+        ]
+        df_comp = pd.DataFrame(comp_rows)
+        comp_chart = alt.Chart(df_comp).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4).encode(
+            x=alt.X("Split:N", title=None, axis=alt.Axis(labelAngle=0)),
+            xOffset="Stage:N",
+            y=alt.Y("Pass Rate (%):Q", scale=alt.Scale(domain=[0, 100]), title="Pass Rate (%)"),
+            color=alt.Color("Stage:N", scale=alt.Scale(domain=["Baseline (v0)", "Final"],
+                                                       range=[t["muted"], t["amber"] if s["overfit"] else t["emerald"]]),
+                            legend=alt.Legend(orient="top", title=None)),
+            tooltip=["Split", "Stage", "Pass Rate (%)"],
+        ).properties(height=270)
+        render_chart(comp_chart, dark)
+
+    # Row 2: Chart 3 (Performance by Eval Stratum + Failure Modes)
+    cases = (run.get("eval_set") or {}).get("cases", [])
+    res_map = {r["judged"]["id"]: r["judged"] for r in (run.get("final_results") or []) if "judged" in r}
+    s_left, s_right = st.columns([3, 2], gap="medium")
+
+    with s_left:
+        st.markdown("##### Performance by Eval Stratum")
+        strat_rows = []
+        for st_name in STRATUM_ORDER + sorted({c["stratum"] for c in cases if c["stratum"] not in STRATUM_ORDER}):
+            sub = [c for c in cases if c["stratum"] == st_name and c["id"] in res_map]
+            if not sub:
+                continue
+            passed = sum(1 for c in sub if res_map[c["id"]].get("passed"))
+            total = len(sub)
+            strat_rows.append({
+                "Stratum": st_name,
+                "Passed": passed,
+                "Total": total,
+                "Pass Rate (%)": round(passed / total * 100, 1),
+            })
+        if strat_rows:
+            df_st = pd.DataFrame(strat_rows)
+            st_chart = alt.Chart(df_st).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4).encode(
+                y=alt.Y("Stratum:N", sort="-x", title=None),
+                x=alt.X("Pass Rate (%):Q", scale=alt.Scale(domain=[0, 100]), title="Pass Rate (%)"),
+                color=alt.condition(alt.datum["Pass Rate (%)"] >= 50, alt.value(t["emerald"]), alt.value(t["coral"])),
+                tooltip=["Stratum", "Passed", "Total", "Pass Rate (%)"],
+            ).properties(height=230)
+            render_chart(st_chart, dark)
+            table(df_st, column_config={
+                "Pass Rate (%)": st.column_config.ProgressColumn("Pass Rate (%)", min_value=0, max_value=100, format="%.0f%%"),
+            })
+        else:
+            st.info("No per-stratum results found.")
+
+    with s_right:
+        st.markdown("##### Failure Mode Distribution")
+        f_counts = _extract_failure_counts(run)
+        f_rows = [{"Failure Mode": k, "Count": f_counts.get(k, 0)}
+                  for k in ("prompt_defect", "wrong_refusal", "retrieval_miss", "hallucination")]
+        df_fail = pd.DataFrame(f_rows)
+        if df_fail["Count"].sum() > 0:
+            donut = alt.Chart(df_fail[df_fail["Count"] > 0]).mark_arc(innerRadius=52, outerRadius=92).encode(
+                theta=alt.Theta("Count:Q"),
+                color=alt.Color("Failure Mode:N", scale=alt.Scale(
+                    domain=["prompt_defect", "wrong_refusal", "retrieval_miss", "hallucination"],
+                    range=[t["accent"], t["amber"], t["indigo"], t["coral"]],
+                ), legend=alt.Legend(orient="bottom", title=None)),
+                tooltip=["Failure Mode", "Count"],
+            ).properties(height=230)
+            render_chart(donut, dark)
+        else:
+            st.success("Zero failures recorded in final evaluation.")
+        table(df_fail)
 
     if its:
         with st.expander("Detailed iteration changelog", expanded=False):
             table([{
                 "iter": i["iteration"],
-                "pass_rate": f"{i['agg']['pass_rate']:.0%}",
+                "pass_rate": round(i["agg"]["pass_rate"] * 100, 1),
                 "mean_score": i["agg"]["mean_score"],
                 "changes": "; ".join(f"{c['param']}: {c['old']} -> {c['new']}" for c in i.get("changes", [])) or "-",
                 "reverted": bool(i.get("reverted", False)),
                 "canary_drift": bool(i.get("judge_drift", False)),
                 "stop": i.get("stop") or "-",
-            } for i in its])
+            } for i in its], column_config={
+                "pass_rate": st.column_config.ProgressColumn("Pass Rate (%)", min_value=0, max_value=100, format="%.1f%%"),
+            })
 
 
 def _render_groundability_tab(run: dict):
@@ -593,42 +539,46 @@ def _render_groundability_tab(run: dict):
     st.markdown("#### Brief Groundability & Quarantined Clauses")
     if gap["unsupported"]:
         for u in gap["unsupported"]:
-            st.markdown(f"""
+            md_html(f"""
             <div class="fg-alert-red">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <strong>{esc(u['request'])}</strong>
-                {pill("UNSUPPORTED (QUARANTINED)", "red")}
+                {pill("UNSUPPORTED — QUARANTINED", "red")}
               </div>
-              <div style="font-size:0.82rem; color:#7F1D1D; margin-top:4px;">
-                Coverage: <code>{esc(u['coverage'])}</code> · Missing terms: <code>{esc(u['missing_terms'])}</code> · Agent instructed to refuse rather than hallucinate.
+              <div style="font-size:0.82rem; margin-top:4px;">
+                Coverage: <code>{u['coverage']:.0%}</code> · Missing terms: <code>{esc(u['missing_terms'])}</code> · Agent instructed to refuse rather than hallucinate.
               </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
     else:
         st.success("All brief clauses are supported by the indexed corpus (0 quarantined clauses).")
 
+    cov_cfg = {
+        "coverage": st.column_config.ProgressColumn("Coverage", min_value=0.0, max_value=1.0, format="%.0%"),
+        "status": st.column_config.TextColumn("Status"),
+    }
     if gap["supported"] or gap["requirement_topics"]:
         c1, c2 = st.columns(2)
         with c1:
             st.caption("Supported brief clauses")
-            table(gap["supported"] or [{"info": "none"}])
+            table(gap["supported"] or [{"request": "none", "status": "-", "coverage": 0.0}], column_config=cov_cfg)
         with c2:
             st.caption("Verified requirement topics")
-            table(gap["requirement_topics"] or [{"info": "none"}])
+            table(gap["requirement_topics"] or [{"request": "none", "status": "-", "coverage": 0.0}], column_config=cov_cfg)
 
     st.markdown("#### Cross-Document Contradictions & Staleness")
     conf = run.get("conflicts") or {}
     if conf.get("stale_documents"):
-        st.markdown(f"""
+        md_html(f"""
         <div class="fg-alert-amber">
           <strong>Possibly Stale Documents (&gt;24 months):</strong> {esc(', '.join(conf['stale_documents']))}
         </div>
-        """, unsafe_allow_html=True)
+        """)
     c_list = conf.get("conflicts", [])
     if c_list:
         table([{
             "id": c_.get("id"),
-            "confidence": c_.get("confidence"),
+            "confidence": (c_.get("confidence") or "").upper(),
             "topic": c_.get("topic"),
             "docs": " vs ".join(c_.get("docs", [])),
             "value_a": c_.get("raw_a"),
@@ -663,20 +613,20 @@ def _render_blueprint_tab(run: dict):
         model = ag.get("model", {})
         tools = ag.get("tools", [])
         tool_pills = " ".join(pill(t, "blue") for t in tools) if tools else pill("none", "slate")
-        st.markdown(f"""
+        md_html(f"""
         <div class="fg-card">
           <div class="fg-card-title">
             <span>Agent Specification · {esc(ag.get('name'))}</span>
             {pill(f"v{ag.get('version', 1)}", "slate")}
           </div>
-          <div style="font-size:0.84rem; line-height:1.7; color:#334155;">
+          <div style="font-size:0.84rem; line-height:1.7;">
             <div><strong>Model:</strong> <code>{esc(model.get('name'))}</code> (temp <code>{esc(model.get('temperature'))}</code>)</div>
             <div><strong>Retrieval:</strong> <code>{esc(ret.get('method'))}</code> · top_k=<code>{esc(ret.get('top_k'))}</code> · min_coverage=<code>{esc(ret.get('min_coverage'))}</code> · chunk=<code>{esc(ret.get('chunk_words'))}w</code></div>
             <div><strong>Citation Gate:</strong> <code>{esc(ag.get('enforce_citation'))}</code> · <strong>Output Contract:</strong> <code>{esc((ag.get('output_contract') or {}).get('format', 'json'))}</code></div>
             <div style="margin-top:6px;"><strong>Attached Tools:</strong> {tool_pills}</div>
           </div>
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
         if ag.get("tool_rationale"):
             with st.expander("Tool attachment rationale", expanded=False):
@@ -694,17 +644,16 @@ def _render_blueprint_tab(run: dict):
         guidance = parts.get("domain_guidance") or ""
         learned = parts.get("learned_rules") or []
 
-        st.markdown('<div class="fg-card"><div class="fg-card-title"><span>System Prompt &amp; Learned Rules</span></div>', unsafe_allow_html=True)
+        md_html('<div class="fg-card"><div class="fg-card-title"><span>System Prompt &amp; Learned Rules</span></div></div>')
         st.caption("Base System Prompt")
-        st.markdown(f'<div class="fg-mono-box">{esc(base_prompt)}</div>', unsafe_allow_html=True)
+        md_html(f'<div class="fg-mono-box">{esc(base_prompt)}</div>')
         if guidance:
             st.caption("Domain Guidance")
-            st.markdown(f'<div class="fg-mono-box" style="max-height:160px;">{esc(guidance)}</div>', unsafe_allow_html=True)
+            md_html(f'<div class="fg-mono-box" style="max-height:160px;">{esc(guidance)}</div>')
         if learned:
             st.caption(f"Learned Rules ({len(learned)})")
             for idx, rule in enumerate(learned, 1):
                 st.markdown(f"- **Rule {idx}:** {rule}")
-        st.markdown("</div>", unsafe_allow_html=True)
 
 
 def _render_eval_inspector_tab(run: dict):
@@ -715,7 +664,10 @@ def _render_eval_inspector_tab(run: dict):
         return
 
     meta = run["eval_set"].get("meta", {})
-    st.caption(f"{meta.get('n_cases')} cases · split {meta.get('split')} · prompt hash `{meta.get('prompt_hash')}`")
+    mc1, mc2 = st.columns([3, 1])
+    mc1.caption(f"{meta.get('n_cases')} cases · split {meta.get('split')} · prompt hash `{meta.get('prompt_hash')}`")
+    with mc2:
+        st.metric("Eval cases", meta.get("n_cases") or "n/a")
 
     f1, f2, f3 = st.columns(3)
     split = f1.selectbox("Split", ["all", "opt", "holdout"], key="ev_split")
@@ -742,11 +694,13 @@ def _render_eval_inspector_tab(run: dict):
         "split": c["split"],
         "stratum": c["stratum"],
         "status": "PASS" if j.get("passed") else ("FAIL" if j.get("passed") is False else "n/a"),
-        "score": j.get("score"),
+        "score": j.get("score") if j.get("score") is not None else 0.0,
         "refused": j.get("refused"),
         "question": c["question"],
         "expected_facts": ", ".join(c.get("key_facts", [])),
-    } for c, _, j in joined])
+    } for c, _, j in joined], column_config={
+        "score": st.column_config.ProgressColumn("Judge Score", min_value=0.0, max_value=1.0, format="%.2f"),
+    })
 
     if not joined:
         st.info("No cases match the current filters.")
@@ -757,7 +711,7 @@ def _render_eval_inspector_tab(run: dict):
 
     st.divider()
     p_pill = pill("PASSED", "emerald") if j.get("passed") else (pill("FAILED", "red") if j.get("passed") is False else pill("NO RESULT", "slate"))
-    st.markdown(f"**Case `{esc(c['id'])}`** · {pill(c['stratum'], 'blue')} · {pill(c['split'], 'slate')} · {p_pill}", unsafe_allow_html=True)
+    md_html(f"**Case `{esc(c['id'])}`** · {pill(c['stratum'], 'blue')} · {pill(c['split'], 'slate')} · {p_pill}")
     st.markdown(f"**Prompt:** {c['question']}")
 
     ic1, ic2 = st.columns(2)
@@ -778,7 +732,7 @@ def _render_eval_inspector_tab(run: dict):
             st.info("This case is in the holdout or has no per-case trace in final_results.json.")
 
 
-def render_explorer():
+def render_explorer(dark: bool):
     runs = H.discover_runs()
     if not runs:
         st.info("No runs found. Build them locally (`python -m forgeai build ... --out runs/hr`), or use the **Live Agent Factory** tab.")
@@ -796,9 +750,9 @@ def render_explorer():
 
     render_kpi_strip(run, s)
 
-    t = st.tabs(["Overview & Scorecard", "Groundability & Conflicts", "Agent Blueprint & Prompt", "Eval Set & Case Inspector", "Raw Report"])
+    t = st.tabs(["Scorecard & holdout", "Gap diff & conflicts", "Requirements & agent", "Eval set", "Report"])
     with t[0]:
-        _render_overview_tab(run, s)
+        _render_overview_tab(run, s, dark)
     with t[1]:
         _render_groundability_tab(run)
     with t[2]:
@@ -865,7 +819,7 @@ def render_chat(cfg):
 
     c1, c2, c3 = st.columns([3, 1.3, 0.8])
     label = c1.selectbox("Agent", list(runs), key="chat_agent", label_visibility="collapsed")
-    trace_on = c2.toggle("Show verification trace", value=True)
+    trace_on = c2.toggle("Show retrieval & tool trace", value=False)
     path = os.path.join(runs[label], "agent.json")
     hist = st.session_state.setdefault("chat", {}).setdefault(path, [])
     if c3.button("Clear chat", use_container_width=True):
@@ -923,16 +877,16 @@ def read_demo_files(folder):
 def job_panel():
     job = st.session_state.get("job")
     if job is None:
-        st.markdown("""
+        md_html(f"""
         <div class="fg-card">
-          <div class="fg-card-title"><span>Pipeline Status &amp; Artifacts</span>{pill}</div>
+          <div class="fg-card-title"><span>Pipeline Status &amp; Artifacts</span>{pill("IDLE", "slate")}</div>
           <div class="fg-kpi-sub">Configure a brief and corpus on the left, then click <strong>Build agent</strong> to run intake, groundability audit, tool attachment, eval generation, and self-optimization.</div>
         </div>
-        """.format(pill=pill("IDLE", "slate")), unsafe_allow_html=True)
+        """)
         return
 
     tone = {"running": "blue", "awaiting_approval": "amber", "done": "emerald", "error": "red"}.get(job.status, "slate")
-    st.markdown(f'<div class="fg-card"><div class="fg-card-title"><span>Build {esc(job.id)}</span>{pill(job.status.upper(), tone)}</div></div>', unsafe_allow_html=True)
+    md_html(f'<div class="fg-card"><div class="fg-card-title"><span>Build {esc(job.id)}</span>{pill(job.status.upper(), tone)}</div></div>')
     st.code("\n".join(job.logs[-60:]) or "starting pipeline…")
 
     if job.status == "awaiting_approval":
@@ -949,7 +903,7 @@ def job_panel():
             st.rerun()
         run = H.load_run(job.out_dir)
         s = H.run_summary(run)
-        st.success(f"Build complete · Opt {pct(s['opt_base'])} → {pct(s['opt_final'])} · Holdout {pct(s['hold_base'])} → {pct(s['hold_final'])} · Canary: {s['canary']}")
+        st.success(f"Built. Opt {pct(s['opt_base'])} → {pct(s['opt_final'])} · Holdout {pct(s['hold_base'])} → {pct(s['hold_final'])} · Canary: {s['canary']}")
         d = st.columns(4)
         d[0].download_button("agent.json", json.dumps(run["agent"], indent=2), file_name="agent.json", mime="application/json", use_container_width=True)
         d[1].download_button("gap_diff.md", run["gap_diff"] or "", file_name="gap_diff.md", use_container_width=True)
@@ -1020,12 +974,12 @@ def render_factory(cfg, budget):
 
 # ------------------------------------------------------------------ main
 def main():
-    inject_css()
-    cfg, budget = sidebar()
-    render_header(cfg)
+    cfg, budget, dark = sidebar()
+    inject_css(dark)
+    render_header(cfg, dark)
     t1, t2, t3 = st.tabs(["📂 Demo Explorer", "💬 Chat Runner", "🏭 Live Agent Factory"])
     with t1:
-        render_explorer()
+        render_explorer(dark)
     with t2:
         render_chat(cfg)
     with t3:
