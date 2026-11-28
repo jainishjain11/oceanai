@@ -1,0 +1,146 @@
+{
+  "documents": [
+    {
+      "doc": "employee_handbook_2023.md",
+      "kind": "text",
+      "words": 125,
+      "topics": [
+        "days",
+        "work",
+        "annual",
+        "leave",
+        "expense",
+        "employee",
+        "probation",
+        "period",
+        "months",
+        "after",
+        "absence",
+        "calendar"
+      ],
+      "entities": [
+        "Employee Handbook",
+        "Blue Harbour Shipping"
+      ],
+      "skus": [],
+      "dates": [
+        "2023-03-01"
+      ],
+      "quantities": [
+        "6 months",
+        "1 month",
+        "25 days",
+        "3 days",
+        "5 consecutive days",
+        "3 days",
+        "60 days"
+      ]
+    },
+    {
+      "doc": "leave_policy.md",
+      "kind": "text",
+      "words": 159,
+      "topics": [
+        "leave",
+        "days",
+        "parental",
+        "annual",
+        "paid",
+        "calendar",
+        "requested",
+        "sick",
+        "first",
+        "pay",
+        "caregivers",
+        "year"
+      ],
+      "entities": [
+        "Leave Policy",
+        "Blue Harbour Shipping",
+        "HR"
+      ],
+      "skus": [],
+      "dates": [
+        "2025-01-01"
+      ],
+      "quantities": [
+        "28 days",
+        "14 days",
+        "5 days",
+        "3 consecutive days",
+        "10 days",
+        "26 weeks",
+        "4 weeks",
+        "6 months"
+      ]
+    },
+    {
+      "doc": "remote_work_policy.md",
+      "kind": "text",
+      "words": 63,
+      "topics": [
+        "company",
+        "remote",
+        "work",
+        "june",
+        "workers",
+        "reachable",
+        "between",
+        "local",
+        "home",
+        "equipment",
+        "available",
+        "once"
+      ],
+      "entities": [
+        "Remote Work Policy",
+        "Blue Harbour Shipping",
+        "USD"
+      ],
+      "skus": [],
+      "dates": [
+        "2024-06-01"
+      ],
+      "quantities": [
+        "2 days",
+        "300 USD",
+        "3 years"
+      ]
+    },
+    {
+      "doc": "travel_expenses_policy.md",
+      "kind": "text",
+      "words": 70,
+      "topics": [
+        "travel",
+        "usd",
+        "expense",
+        "february",
+        "business",
+        "booked",
+        "approved",
+        "meal",
+        "travelling",
+        "hotel",
+        "cap",
+        "night"
+      ],
+      "entities": [
+        "USD",
+        "Expenses Policy",
+        "Blue Harbour Shipping"
+      ],
+      "skus": [],
+      "dates": [
+        "2025-02-01"
+      ],
+      "quantities": [
+        "35 USD",
+        "180 USD",
+        "6 hours",
+        "2,000 USD",
+        "30 days"
+      ]
+    }
+  ]
+}

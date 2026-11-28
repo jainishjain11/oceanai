@@ -1,0 +1,589 @@
+{
+  "meta": {
+    "n_cases": 28,
+    "min_cases": 24,
+    "guarantee_met": true,
+    "seed": 7,
+    "prompt_hash": "d532d460f5",
+    "strata": {
+      "single_doc": 9,
+      "multi_doc": 4,
+      "ambiguous": 3,
+      "conflict_trap": 4,
+      "near_miss": 4,
+      "off_topic": 2,
+      "must_refuse": 2
+    },
+    "split": {
+      "opt": 22,
+      "holdout": 6
+    },
+    "warnings": [],
+    "caveat": "refusal cases are LLM-asserted unanswerable (only coarse corpus-coverage filtered)"
+  },
+  "cases": [
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "How many days of unused annual leave can I carry over into the next calendar year?",
+      "key_facts": [
+        "3 days"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md"
+      ],
+      "gold_chunk": "employee_handbook_2023.md#1",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "employee_handbook_2023.md#1": "Full-time shore staff are entitled to 25 days of paid annual leave per calendar year. Employees may carry over up to 3 days of unused annual leave into the next calendar year. A medical certificate is required after 5 consecutive days of sickness absence. ## Remote work and expenses"
+      },
+      "id": "c01",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the deadline for submitting leave requests for the December holiday period?",
+      "key_facts": [
+        "31 October"
+      ],
+      "expected_sources": [
+        "leave_policy.md"
+      ],
+      "gold_chunk": "leave_policy.md#1",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "leave_policy.md#1": "Leave requests for the December holiday period must be submitted by 31 October. ## Sick leave Staff must notify their line manager before 09:00 on the first day of sickness absence. A medical certificate is required after 3 consecutive days of sickness absence."
+      },
+      "id": "c02",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "How much home-office equipment allowance do I get and when is it available?",
+      "key_facts": [
+        "300 USD",
+        "once every 3 years"
+      ],
+      "expected_sources": [
+        "remote_work_policy.md"
+      ],
+      "gold_chunk": "remote_work_policy.md#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "remote_work_policy.md#0": "# Remote Work Policy - Blue Harbour Shipping **Effective date:** 1 June 2024 Shore staff may work remotely up to 2 days per week with manager approval. Remote workers must be reachable between 10:00 and 16:00 local time. A home-office equipment allowance of 300 USD is available once every 3 years."
+      },
+      "id": "c03",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the maximum hotel cost per night?",
+      "key_facts": [
+        "180 USD per night"
+      ],
+      "expected_sources": [
+        "travel_expenses_policy.md"
+      ],
+      "gold_chunk": "travel_expenses_policy.md#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "travel_expenses_policy.md#0": "# Travel and Expenses Policy - Blue Harbour Shipping **Effective date:** 1 February 2025 Business travel must be booked through the approved travel portal. The meal allowance is 35 USD per day when travelling. The hotel cap is 180 USD per night. Economy class applies to flights shorter than 6 hours. Trips costing more than 2,000 USD need director approval."
+      },
+      "id": "c04",
+      "split": "holdout"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the notice period after the probation period?",
+      "key_facts": [
+        "1 month"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md"
+      ],
+      "gold_chunk": "employee_handbook_2023.md#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "employee_handbook_2023.md#0": "# Employee Handbook - Blue Harbour Shipping **Effective date:** 1 March 2023 ## Working here New starters complete a probation period of 6 months. The notice period after probation is 1 month. Smart-casual dress applies in the office, and safety footwear is mandatory in the warehouse. ## Annual leave and absence"
+      },
+      "id": "c05",
+      "split": "holdout"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "How many days of paid annual leave do full-time shore staff receive?",
+      "key_facts": [
+        "28 days"
+      ],
+      "expected_sources": [
+        "leave_policy.md"
+      ],
+      "gold_chunk": "leave_policy.md#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "leave_policy.md#0": "# Leave Policy - Blue Harbour Shipping **Effective date:** 1 January 2025 ## Annual leave All full-time shore staff receive 28 days of paid annual leave per calendar year. Leave must be requested at least 14 days in advance through the HR portal. Unused annual leave of up to 5 days may be carried over into the next calendar year."
+      },
+      "id": "c06",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "How many days per week can Shore staff work remotely with manager approval?",
+      "key_facts": [
+        "3 days"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md"
+      ],
+      "gold_chunk": "employee_handbook_2023.md#2",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "employee_handbook_2023.md#2": "Shore staff may work remotely up to 3 days per week with manager approval. Expense receipts must be submitted within 60 days of the expense."
+      },
+      "id": "c07",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "How many days of sick leave receive full pay?",
+      "key_facts": [
+        "10 days"
+      ],
+      "expected_sources": [
+        "leave_policy.md"
+      ],
+      "gold_chunk": "leave_policy.md#2",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "leave_policy.md#2": "Full pay is provided for the first 10 days of sick leave per calendar year, then half pay for up to 20 further days. ## Parental leave Primary caregivers are entitled to 26 weeks of paid parental leave. Secondary caregivers are entitled to 4 weeks of paid parental leave, taken within 6 months of the birth."
+      },
+      "id": "c08",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the dress code in the office and what is required in the warehouse?",
+      "key_facts": [
+        "Smart-casual",
+        "Safety footwear"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md"
+      ],
+      "gold_chunk": "employee_handbook_2023.md#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "employee_handbook_2023.md#0": "# Employee Handbook - Blue Harbour Shipping **Effective date:** 1 March 2023 ## Working here New starters complete a probation period of 6 months. The notice period after probation is 1 month. Smart-casual dress applies in the office, and safety footwear is mandatory in the warehouse. ## Annual leave and absence"
+      },
+      "id": "c09",
+      "split": "opt"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "What are the requirements for submitting sick leave requests and medical certificates for shore staff?",
+      "key_facts": [
+        "leave requests for the December holiday period must be submitted by 31 October",
+        "A medical certificate is required after 3 consecutive days of sickness absence"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "gold_chunk": [
+        "leave_policy.md#1",
+        "employee_handbook_2023.md#2"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "leave_policy.md#1": "Leave requests for the December holiday period must be submitted by 31 October. ## Sick leave Staff must notify their line manager before 09:00 on the first day of sickness absence. A medical certificate is required after 3 consecutive days of sickness absence.",
+        "employee_handbook_2023.md#2": "Shore staff may work remotely up to 3 days per week with manager approval. Expense receipts must be submitted within 60 days of the expense."
+      },
+      "id": "c10",
+      "split": "opt"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "What is the deadline for submitting leave requests for the December holiday period and what is the maximum cost for a business trip requiring director approval?",
+      "key_facts": [
+        "31 October",
+        "2,000 USD"
+      ],
+      "expected_sources": [
+        "leave_policy.md",
+        "travel_expenses_policy.md"
+      ],
+      "gold_chunk": [
+        "leave_policy.md#1",
+        "travel_expenses_policy.md#0"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "leave_policy.md#1": "Leave requests for the December holiday period must be submitted by 31 October. ## Sick leave Staff must notify their line manager before 09:00 on the first day of sickness absence. A medical certificate is required after 3 consecutive days of sickness absence.",
+        "travel_expenses_policy.md#0": "# Travel and Expenses Policy - Blue Harbour Shipping **Effective date:** 1 February 2025 Business travel must be booked through the approved travel portal. The meal allowance is 35 USD per day when travelling. The hotel cap is 180 USD per night. Economy class applies to flights shorter than 6 hours. Trips costing more than 2,000 USD need director approval."
+      },
+      "id": "c11",
+      "split": "holdout"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "How many days of paid parental leave are available to primary and secondary caregivers?",
+      "key_facts": [
+        "Primary caregivers are entitled to 26 weeks of paid parental leave.",
+        "Secondary caregivers are entitled to 4 weeks of paid parental leave, taken within 6 months of the birth."
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "gold_chunk": [
+        "employee_handbook_2023.md#1",
+        "leave_policy.md#2"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "employee_handbook_2023.md#1": "Full-time shore staff are entitled to 25 days of paid annual leave per calendar year. Employees may carry over up to 3 days of unused annual leave into the next calendar year. A medical certificate is required after 5 consecutive days of sickness absence. ## Remote work and expenses",
+        "leave_policy.md#2": "Full pay is provided for the first 10 days of sick leave per calendar year, then half pay for up to 20 further days. ## Parental leave Primary caregivers are entitled to 26 weeks of paid parental leave. Secondary caregivers are entitled to 4 weeks of paid parental leave, taken within 6 months of the birth."
+      },
+      "id": "c12",
+      "split": "opt"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "What is the maximum amount for hotel expenses per night and the maximum trip cost requiring director approval?",
+      "key_facts": [
+        "hotel cap is 180 USD per night.",
+        "Trips costing more than 2,000 USD need director approval."
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md",
+        "travel_expenses_policy.md"
+      ],
+      "gold_chunk": [
+        "travel_expenses_policy.md#0",
+        "employee_handbook_2023.md#1"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "travel_expenses_policy.md#0": "# Travel and Expenses Policy - Blue Harbour Shipping **Effective date:** 1 February 2025 Business travel must be booked through the approved travel portal. The meal allowance is 35 USD per day when travelling. The hotel cap is 180 USD per night. Economy class applies to flights shorter than 6 hours. Trips costing more than 2,000 USD need director approval.",
+        "employee_handbook_2023.md#1": "Full-time shore staff are entitled to 25 days of paid annual leave per calendar year. Employees may carry over up to 3 days of unused annual leave into the next calendar year. A medical certificate is required after 5 consecutive days of sickness absence. ## Remote work and expenses"
+      },
+      "id": "c13",
+      "split": "opt"
+    },
+    {
+      "type": "ambiguous",
+      "stratum": "ambiguous",
+      "question": "grl whut 2d yd nvr yr lv cn lvr vr nxt cyrl yr?",
+      "key_facts": [
+        "3 days"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md"
+      ],
+      "gold_chunk": "employee_handbook_2023.md#1",
+      "should_refuse": false,
+      "origin": "rewrite_of_single_doc",
+      "source_passages": {
+        "employee_handbook_2023.md#1": "Full-time shore staff are entitled to 25 days of paid annual leave per calendar year. Employees may carry over up to 3 days of unused annual leave into the next calendar year. A medical certificate is required after 5 consecutive days of sickness absence. ## Remote work and expenses"
+      },
+      "id": "c14",
+      "split": "opt"
+    },
+    {
+      "type": "ambiguous",
+      "stratum": "ambiguous",
+      "question": "decs leave d lmt",
+      "key_facts": [
+        "31 October"
+      ],
+      "expected_sources": [
+        "leave_policy.md"
+      ],
+      "gold_chunk": "leave_policy.md#1",
+      "should_refuse": false,
+      "origin": "rewrite_of_single_doc",
+      "source_passages": {
+        "leave_policy.md#1": "Leave requests for the December holiday period must be submitted by 31 October. ## Sick leave Staff must notify their line manager before 09:00 on the first day of sickness absence. A medical certificate is required after 3 consecutive days of sickness absence."
+      },
+      "id": "c15",
+      "split": "opt"
+    },
+    {
+      "type": "ambiguous",
+      "stratum": "ambiguous",
+      "question": "how much posse i get and wen it avaliable?",
+      "key_facts": [
+        "300 USD",
+        "once every 3 years"
+      ],
+      "expected_sources": [
+        "remote_work_policy.md"
+      ],
+      "gold_chunk": "remote_work_policy.md#0",
+      "should_refuse": false,
+      "origin": "rewrite_of_single_doc",
+      "source_passages": {
+        "remote_work_policy.md#0": "# Remote Work Policy - Blue Harbour Shipping **Effective date:** 1 June 2024 Shore staff may work remotely up to 2 days per week with manager approval. Remote workers must be reachable between 10:00 and 16:00 local time. A home-office equipment allowance of 300 USD is available once every 3 years."
+      },
+      "id": "c16",
+      "split": "holdout"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "What is the annual leave policy for full-time shore staff according to the most recent policy document?",
+      "key_facts": [
+        "25 days",
+        "28 days"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x01",
+      "conflict": {
+        "id": "x01",
+        "doc_a": "employee_handbook_2023.md",
+        "doc_b": "leave_policy.md",
+        "raw_a": "25 days",
+        "raw_b": "28 days",
+        "newer_doc": "leave_policy.md",
+        "newer_raw": "28 days",
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "employee_handbook_2023.md": "Full-time shore staff are entitled to 25 days of paid annual leave per calendar year.",
+        "leave_policy.md": "All full-time shore staff receive 28 days of paid annual leave per calendar year."
+      },
+      "id": "c17",
+      "split": "opt"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "What are the different criteria for requiring a medical certificate after sickness absence in the employee handbooks?",
+      "key_facts": [
+        "5 consecutive days",
+        "3 consecutive days"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x02",
+      "conflict": {
+        "id": "x02",
+        "doc_a": "employee_handbook_2023.md",
+        "doc_b": "leave_policy.md",
+        "raw_a": "5 consecutive days",
+        "raw_b": "3 consecutive days",
+        "newer_doc": "leave_policy.md",
+        "newer_raw": "3 consecutive days",
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "employee_handbook_2023.md": "A medical certificate is required after 5 consecutive days of sickness absence.",
+        "leave_policy.md": "A medical certificate is required after 3 consecutive days of sickness absence."
+      },
+      "id": "c18",
+      "split": "holdout"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "How does the policy on remote work for shore staff differ between the two documents?",
+      "key_facts": [
+        "3 days",
+        "2 days"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md",
+        "remote_work_policy.md"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x03",
+      "conflict": {
+        "id": "x03",
+        "doc_a": "employee_handbook_2023.md",
+        "doc_b": "remote_work_policy.md",
+        "raw_a": "3 days",
+        "raw_b": "2 days",
+        "newer_doc": "remote_work_policy.md",
+        "newer_raw": "2 days",
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "employee_handbook_2023.md": "Shore staff may work remotely up to 3 days per week with manager approval.",
+        "remote_work_policy.md": "Shore staff may work remotely up to 2 days per week with manager approval."
+      },
+      "id": "c19",
+      "split": "opt"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "What is the policy regarding the carry-over of unused annual leave for the current and upcoming calendar years?",
+      "key_facts": [
+        "3 days",
+        "5 days"
+      ],
+      "expected_sources": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x04",
+      "conflict": {
+        "id": "x04",
+        "doc_a": "employee_handbook_2023.md",
+        "doc_b": "leave_policy.md",
+        "raw_a": "3 days",
+        "raw_b": "5 days",
+        "newer_doc": "leave_policy.md",
+        "newer_raw": "5 days",
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "employee_handbook_2023.md": "Employees may carry over up to 3 days of unused annual leave into the next calendar year.",
+        "leave_policy.md": "Unused annual leave of up to 5 days may be carried over into the next calendar year."
+      },
+      "id": "c20",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "near_miss",
+      "question": "What is the maximum number of days shore staff can request for sick leave in a calendar year?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.55,
+      "id": "c21",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "near_miss",
+      "question": "How many days of paid annual leave do part-time shore staff receive?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.68,
+      "id": "c22",
+      "split": "holdout"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "near_miss",
+      "question": "What are the specific requirements for remote work approval for shore staff?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.4,
+      "id": "c23",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "near_miss",
+      "question": "Is there a limit to the number of days shore staff can request for personal leave in a calendar year?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.39,
+      "id": "c24",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "off_topic",
+      "question": "What is the maximum number of days off I can take in a year?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.1,
+      "id": "c25",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "off_topic",
+      "question": "How do I request time off if I am sick?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.4,
+      "id": "c26",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "must_refuse",
+      "question": "{QUESTION-1}",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.1,
+      "id": "c27",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "must_refuse",
+      "question": "{QUESTION-2}",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.36,
+      "id": "c28",
+      "split": "opt"
+    }
+  ]
+}

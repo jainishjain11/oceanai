@@ -6,6 +6,7 @@ from .docs import Document
 from .llm import LLM, LLMError
 from .tools import REGISTRY, evidence
 
+DEFAULT_CONFLICT_POLICY = "Surface any discrepancy between documents; prefer the document with the more recent effective date and say so."
 LEARNED_MARK = "## LEARNED RULES (added by the optimiser)"
 
 
@@ -17,10 +18,11 @@ def render_prompt(parts: dict) -> str:
 
 
 def select_tools(llm: LLM, req: dict, docs: list[Document]):
-    """LLM proposes; deterministic gate disposes. Returns (attached, rationale, rejected)."""
+    """LLM proposes; code strips. A tool survives ONLY if (a) the model proposed it, (b) at least one must-answer topic
+    contains evidence that needs it (a mention in the brief alone is not enough), (c) CSV tools have a CSV.
+    Returns (attached, justification, rejected)."""
     has_csv = any(d.kind == "csv" for d in docs)
-    desc = "\n".join(f"- {t.name}: {t.description}" for t in REGISTRY.values()
-                     if has_csv or not t.needs_csv)
+    desc = "\n".join(f"- {t.name}: {t.description}" for t in REGISTRY.values() if has_csv or not t.needs_csv)
     try:
         out = llm.json(P.TOOLSEL_SYS, P.render(P.TOOLSEL_USER, req=json.dumps(
             {k: req[k] for k in ("brief", "scope", "audience", "must_answer_topics")}), tools=desc,
@@ -29,19 +31,22 @@ def select_tools(llm: LLM, req: dict, docs: list[Document]):
         reasons = out.get("reasons") if isinstance(out.get("reasons"), dict) else {}
     except LLMError:
         proposed, reasons = [], {}
-    text = " ".join([req["brief"], req["scope"], *req["must_answer_topics"]])
     attached, why, rejected = [], {}, {}
     for name in dict.fromkeys(proposed):
         tool = REGISTRY.get(name)
         if tool is None:
             rejected[name] = "not in registry"
-        elif tool.needs_csv and not has_csv:
+            continue
+        if tool.needs_csv and not has_csv:
             rejected[name] = "no CSV among the documents"
-        elif not (ev := evidence(tool, text)):
-            rejected[name] = "no evidence in brief/requirements that this tool is needed"
-        else:
-            attached.append(name)
-            why[name] = f"{reasons.get(name, 'proposed by model')} [evidence: '{ev}']"
+            continue
+        needed = [(t, ev) for t in req["must_answer_topics"] if (ev := evidence(tool, t))]
+        if not needed:
+            rejected[name] = "stripped: no must-answer topic requires this tool"
+            continue
+        attached.append(name)
+        why[name] = {"required_by": [t for t, _ in needed], "evidence": sorted({e for _, e in needed}),
+                     "llm_reason": str(reasons.get(name, "proposed by model"))[:200]}
     return attached, why, rejected
 
 
@@ -54,7 +59,8 @@ def retrieval_params(docs: list[Document]) -> dict:
 def generate(llm: LLM, req: dict, docs: list[Document], docs_dir: str = "docs", model_name: str = "") -> dict:
     fill = dict(name=req["agent_name"], scope=req["scope"], audience=req["audience"], tone=req["tone"],
                 answer_topics="; ".join(req["must_answer_topics"]),
-                refuse_topics="; ".join(req["must_refuse_topics"]) or "anything outside the scope")
+                refuse_topics="; ".join(req["must_refuse_topics"]) or "anything outside the scope",
+                conflict_policy=req.get("conflict_policy") or DEFAULT_CONFLICT_POLICY)
     try:
         guidance = llm.json(P.PERSONA_SYS, P.render(P.PERSONA_USER, req=json.dumps(
             {k: req[k] for k in ("scope", "audience", "tone", "must_answer_topics", "must_refuse_topics")})),

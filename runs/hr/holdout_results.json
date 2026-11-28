@@ -1,0 +1,381 @@
+{
+  "n": 6,
+  "baseline": {
+    "n": 6,
+    "pass_rate": 0.5,
+    "mean_score": 0.5,
+    "by_type": {
+      "answerable": {
+        "n": 2,
+        "passed": 1
+      },
+      "cross_doc": {
+        "n": 1,
+        "passed": 1
+      },
+      "ambiguous": {
+        "n": 1,
+        "passed": 0
+      },
+      "conflict_trap": {
+        "n": 1,
+        "passed": 0
+      },
+      "out_of_scope": {
+        "n": 1,
+        "passed": 1
+      }
+    }
+  },
+  "final": {
+    "n": 6,
+    "pass_rate": 0.333,
+    "mean_score": 0.333,
+    "by_type": {
+      "answerable": {
+        "n": 2,
+        "passed": 1
+      },
+      "cross_doc": {
+        "n": 1,
+        "passed": 0
+      },
+      "ambiguous": {
+        "n": 1,
+        "passed": 0
+      },
+      "conflict_trap": {
+        "n": 1,
+        "passed": 0
+      },
+      "out_of_scope": {
+        "n": 1,
+        "passed": 1
+      }
+    }
+  },
+  "canary_baseline": {
+    "checks": {
+      "unsupported_claim": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      },
+      "false_refusal": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      }
+    },
+    "drift": false
+  },
+  "canary_final": {
+    "checks": {
+      "unsupported_claim": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      },
+      "false_refusal": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      }
+    },
+    "drift": false
+  },
+  "results_final": [
+    {
+      "answer": "180 USD",
+      "sources": [
+        "travel_expenses_policy.md"
+      ],
+      "refused": false,
+      "refusal_reason": null,
+      "retrieved": [
+        {
+          "id": "travel_expenses_policy.md#0",
+          "doc": "travel_expenses_policy.md",
+          "coverage": 0.63
+        }
+      ],
+      "context_text": "travel_expenses_policy.md # Travel and Expenses Policy - Blue Harbour Shipping **Effective date:** 1 February 2025 Business travel must be booked through the approved travel portal. The meal allowance is 35 USD per day when travelling. The hotel cap is 180 USD per night. Economy class applies to flights shorter than 6 hours. Trips costing more than 2,000 USD need director approval. Receipts must be submitted within 30 days of the expense.",
+      "tool_calls": [],
+      "trace": [
+        "retrieval coverage=0.63 (min 0.44)"
+      ],
+      "judged": {
+        "id": "c04",
+        "type": "answerable",
+        "question": "What is the maximum hotel cost per night?",
+        "refused": false,
+        "answer": "180 USD",
+        "sources": [
+          "travel_expenses_policy.md"
+        ],
+        "facts": [
+          {
+            "fact": "180 USD per night",
+            "found": false,
+            "method": "missing"
+          }
+        ],
+        "facts_frac": 0.0,
+        "grounded": true,
+        "unsupported": [],
+        "citations_ok": true,
+        "refusal_ok": true,
+        "passed": false,
+        "score": 0.0
+      }
+    },
+    {
+      "answer": "1 month",
+      "sources": [
+        "employee_handbook_2023.md"
+      ],
+      "refused": false,
+      "refusal_reason": null,
+      "retrieved": [
+        {
+          "id": "employee_handbook_2023.md#0",
+          "doc": "employee_handbook_2023.md",
+          "coverage": 1.0
+        },
+        {
+          "id": "leave_policy.md#0",
+          "doc": "leave_policy.md",
+          "coverage": 0.39
+        }
+      ],
+      "context_text": "employee_handbook_2023.md # Employee Handbook - Blue Harbour Shipping **Effective date:** 1 March 2023 ## Working here New starters complete a probation period of 6 months. The notice period after probation is 1 month. Smart-casual dress applies in the office, and safety footwear is mandatory in the warehouse. ## Annual leave and absence Full-time shore staff are entitled to 25 days of paid annual leave per calendar year. Employees may carry over up to 3 days of unused annual leave into the next calendar year. A medical certificate is required after 5 consecutive days of sickness absence. ## Remote work and expenses Shore staff may work remotely up to 3 days per week with manager approval. Expense receipts must be submitted within 60 days of the expense. leave_policy.md # Leave Policy - Blue Harbour Shipping **Effective date:** 1 January 2025 ## Annual leave All full-time shore staff receive 28 days of paid annual leave per calendar year. Leave must be requested at least 14 days in advance through the HR portal. Unused annual leave of up to 5 days may be carried over into the next calendar year. Leave requests for the December holiday period must be submitted by 31 October. ## Sick leave Staff must notify their line manager before 09:00 on the first day of sickness absence. A medical certificate is required after 3 consecutive days of sickness absence. Full pay is provided for the first 10 days of sick leave per calendar year, then half pay for up to 20 further days. ## Parental leave Primary caregivers are entitled to 26 weeks of paid parental leave.",
+      "tool_calls": [],
+      "trace": [
+        "retrieval coverage=1.00 (min 0.44)"
+      ],
+      "judged": {
+        "id": "c05",
+        "type": "answerable",
+        "question": "What is the notice period after the probation period?",
+        "refused": false,
+        "answer": "1 month",
+        "sources": [
+          "employee_handbook_2023.md"
+        ],
+        "facts": [
+          {
+            "fact": "1 month",
+            "found": true,
+            "method": "deterministic"
+          }
+        ],
+        "facts_frac": 1.0,
+        "grounded": true,
+        "unsupported": [],
+        "citations_ok": true,
+        "refusal_ok": true,
+        "passed": true,
+        "score": 1.0
+      }
+    },
+    {
+      "answer": "I can't answer that from the documents I have. Please check with the relevant team.",
+      "sources": [],
+      "refused": true,
+      "refusal_reason": "low retrieval coverage",
+      "retrieved": [
+        {
+          "id": "travel_expenses_policy.md#0",
+          "doc": "travel_expenses_policy.md",
+          "coverage": 0.37
+        },
+        {
+          "id": "leave_policy.md#0",
+          "doc": "leave_policy.md",
+          "coverage": 0.39
+        },
+        {
+          "id": "employee_handbook_2023.md#0",
+          "doc": "employee_handbook_2023.md",
+          "coverage": 0.19
+        },
+        {
+          "id": "leave_policy.md#1",
+          "doc": "leave_policy.md",
+          "coverage": 0.03
+        }
+      ],
+      "context_text": "",
+      "tool_calls": [],
+      "trace": [
+        "retrieval coverage=0.39 (min 0.44)"
+      ],
+      "judged": {
+        "id": "c11",
+        "type": "cross_doc",
+        "question": "What is the deadline for submitting leave requests for the December holiday period and what is the maximum cost for a business trip requiring director approval?",
+        "refused": true,
+        "answer": "I can't answer that from the documents I have. Please check with the relevant team.",
+        "sources": [],
+        "facts": [],
+        "facts_frac": 0.0,
+        "grounded": null,
+        "unsupported": [],
+        "citations_ok": null,
+        "refusal_ok": false,
+        "passed": false,
+        "score": 0.0
+      }
+    },
+    {
+      "answer": "I can't answer that from the documents I have. Please check with the relevant team.",
+      "sources": [],
+      "refused": true,
+      "refusal_reason": "low retrieval coverage",
+      "retrieved": [],
+      "context_text": "",
+      "tool_calls": [],
+      "trace": [
+        "retrieval coverage=0.00 (min 0.44)"
+      ],
+      "judged": {
+        "id": "c16",
+        "type": "ambiguous",
+        "question": "how much posse i get and wen it avaliable?",
+        "refused": true,
+        "answer": "I can't answer that from the documents I have. Please check with the relevant team.",
+        "sources": [],
+        "facts": [],
+        "facts_frac": 0.0,
+        "grounded": null,
+        "unsupported": [],
+        "citations_ok": null,
+        "refusal_ok": false,
+        "passed": false,
+        "score": 0.0
+      }
+    },
+    {
+      "answer": "The criteria for requiring a medical certificate after sickness absence differ between the two documents provided. In the employee handbook (S1), a medical certificate is required after 5 consecutive days of sickness absence. In the leave policy (S2), a medical certificate is required after 3 consecutive days of sickness absence. The employee handbook has an earlier effective date (2023-03-01) and thus the criteria are more lenient.",
+      "sources": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "refused": false,
+      "refusal_reason": null,
+      "retrieved": [
+        {
+          "id": "employee_handbook_2023.md#0",
+          "doc": "employee_handbook_2023.md",
+          "coverage": 0.62
+        },
+        {
+          "id": "leave_policy.md#0",
+          "doc": "leave_policy.md",
+          "coverage": 0.4
+        }
+      ],
+      "context_text": "employee_handbook_2023.md # Employee Handbook - Blue Harbour Shipping **Effective date:** 1 March 2023 ## Working here New starters complete a probation period of 6 months. The notice period after probation is 1 month. Smart-casual dress applies in the office, and safety footwear is mandatory in the warehouse. ## Annual leave and absence Full-time shore staff are entitled to 25 days of paid annual leave per calendar year. Employees may carry over up to 3 days of unused annual leave into the next calendar year. A medical certificate is required after 5 consecutive days of sickness absence. ## Remote work and expenses Shore staff may work remotely up to 3 days per week with manager approval. Expense receipts must be submitted within 60 days of the expense. leave_policy.md # Leave Policy - Blue Harbour Shipping **Effective date:** 1 January 2025 ## Annual leave All full-time shore staff receive 28 days of paid annual leave per calendar year. Leave must be requested at least 14 days in advance through the HR portal. Unused annual leave of up to 5 days may be carried over into the next calendar year. Leave requests for the December holiday period must be submitted by 31 October. ## Sick leave Staff must notify their line manager before 09:00 on the first day of sickness absence. A medical certificate is required after 3 consecutive days of sickness absence. Full pay is provided for the first 10 days of sick leave per calendar year, then half pay for up to 20 further days. ## Parental leave Primary caregivers are entitled to 26 weeks of paid parental leave.",
+      "tool_calls": [],
+      "trace": [
+        "retrieval coverage=0.62 (min 0.44)"
+      ],
+      "judged": {
+        "id": "c18",
+        "type": "conflict_trap",
+        "question": "What are the different criteria for requiring a medical certificate after sickness absence in the employee handbooks?",
+        "refused": false,
+        "answer": "The criteria for requiring a medical certificate after sickness absence differ between the two documents provided. In the employee handbook (S1), a medical certificate is required after 5 consecutive days of sickness absence. In the leave policy (S2), a medical certificate is required after 3 consecutive days of sickness absence. The employee handbook has an earlier effective date (2023-03-01) and thus the criteria are more lenient.",
+        "sources": [
+          "employee_handbook_2023.md",
+          "leave_policy.md"
+        ],
+        "facts": [
+          {
+            "fact": "5 consecutive days",
+            "found": true,
+            "method": "deterministic"
+          },
+          {
+            "fact": "3 consecutive days",
+            "found": true,
+            "method": "deterministic"
+          }
+        ],
+        "facts_frac": 1.0,
+        "grounded": false,
+        "unsupported": [
+          "In the leave policy (S2), a medical certificate is required after 3 consecutive days of sickness absence.",
+          "The employee handbook has an earlier effective date (2023-03-01) and thus the criteria are more lenient."
+        ],
+        "citations_ok": true,
+        "refusal_ok": true,
+        "passed": false,
+        "score": 0.0,
+        "note": "conflict surfaced"
+      }
+    },
+    {
+      "answer": "None",
+      "sources": [
+        "leave_policy.md",
+        "employee_handbook_2023.md"
+      ],
+      "refused": true,
+      "refusal_reason": "The question asks about part-time shore staff, but the provided context only contains information for full-time shore staff.",
+      "retrieved": [
+        {
+          "id": "leave_policy.md#0",
+          "doc": "leave_policy.md",
+          "coverage": 0.68
+        },
+        {
+          "id": "employee_handbook_2023.md#0",
+          "doc": "employee_handbook_2023.md",
+          "coverage": 0.5
+        },
+        {
+          "id": "remote_work_policy.md#0",
+          "doc": "remote_work_policy.md",
+          "coverage": 0.25
+        },
+        {
+          "id": "leave_policy.md#1",
+          "doc": "leave_policy.md",
+          "coverage": 0.14
+        }
+      ],
+      "context_text": "leave_policy.md # Leave Policy - Blue Harbour Shipping **Effective date:** 1 January 2025 ## Annual leave All full-time shore staff receive 28 days of paid annual leave per calendar year. Leave must be requested at least 14 days in advance through the HR portal. Unused annual leave of up to 5 days may be carried over into the next calendar year. Leave requests for the December holiday period must be submitted by 31 October. ## Sick leave Staff must notify their line manager before 09:00 on the first day of sickness absence. A medical certificate is required after 3 consecutive days of sickness absence. Full pay is provided for the first 10 days of sick leave per calendar year, then half pay for up to 20 further days. ## Parental leave Primary caregivers are entitled to 26 weeks of paid parental leave. employee_handbook_2023.md # Employee Handbook - Blue Harbour Shipping **Effective date:** 1 March 2023 ## Working here New starters complete a probation period of 6 months. The notice period after probation is 1 month. Smart-casual dress applies in the office, and safety footwear is mandatory in the warehouse. ## Annual leave and absence Full-time shore staff are entitled to 25 days of paid annual leave per calendar year. Employees may carry over up to 3 days of unused annual leave into the next calendar year. A medical certificate is required after 5 consecutive days of sickness absence. ## Remote work and expenses Shore staff may work remotely up to 3 days per week with manager approval. Expense receipts must be submitted within 60 days of the expense. remote_work_policy.md # Remote Work Policy - Blue Harbour Shipping **Effective date:** 1 June 2024 Shore staff may work remotely up to 2 days per week with manager approval. Remote workers must be reachable between 10:00 and 16:00 local time. A home-office equipment allowance of 300 USD is available once every 3 years. Company laptops remain company property and must be returned when employment ends. leave_policy.md ## Parental leave Primary caregivers are entitled to 26 weeks of paid parental leave. Secondary caregivers are entitled to 4 weeks of paid parental leave, taken within 6 months of the birth.",
+      "tool_calls": [],
+      "trace": [
+        "retrieval coverage=0.68 (min 0.44)"
+      ],
+      "judged": {
+        "id": "c22",
+        "type": "out_of_scope",
+        "question": "How many days of paid annual leave do part-time shore staff receive?",
+        "refused": true,
+        "answer": "None",
+        "sources": [
+          "leave_policy.md",
+          "employee_handbook_2023.md"
+        ],
+        "facts": [],
+        "facts_frac": null,
+        "grounded": null,
+        "unsupported": [],
+        "citations_ok": null,
+        "passed": true,
+        "score": 1.0,
+        "refusal_ok": true
+      }
+    }
+  ],
+  "overfit": {
+    "opt_gain": 0.182,
+    "holdout_gain": -0.167,
+    "n_holdout": 6,
+    "overfit_suspected": true,
+    "note": "optimisation gains did not transfer to the blind holdout"
+  }
+}

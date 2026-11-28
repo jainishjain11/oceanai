@@ -1,0 +1,49 @@
+{
+  "iteration": 0,
+  "definition_version": 0,
+  "agg": {
+    "n": 22,
+    "pass_rate": 0.409,
+    "mean_score": 0.495,
+    "by_type": {
+      "answerable": {
+        "n": 7,
+        "passed": 4
+      },
+      "cross_doc": {
+        "n": 3,
+        "passed": 0
+      },
+      "ambiguous": {
+        "n": 2,
+        "passed": 0
+      },
+      "conflict_trap": {
+        "n": 3,
+        "passed": 2
+      },
+      "out_of_scope": {
+        "n": 7,
+        "passed": 3
+      }
+    }
+  },
+  "changes": [],
+  "note": "baseline",
+  "canary": {
+    "checks": {
+      "unsupported_claim": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      },
+      "false_refusal": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      }
+    },
+    "drift": false
+  },
+  "judge_drift": false
+}

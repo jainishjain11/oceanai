@@ -1,0 +1,330 @@
+{
+  "documents": [
+    {
+      "doc": "procurement_policy.pdf",
+      "effective_date": "2025-01-01",
+      "owner": null,
+      "age_months": 22,
+      "stale": false,
+      "undated": false
+    },
+    {
+      "doc": "spares_catalogue.csv",
+      "effective_date": null,
+      "owner": null,
+      "age_months": null,
+      "stale": false,
+      "undated": false
+    },
+    {
+      "doc": "supplier_terms_marinepro.pdf",
+      "effective_date": "2025-03-01",
+      "owner": "MarinePro Supplies",
+      "age_months": 20,
+      "stale": false,
+      "undated": false
+    },
+    {
+      "doc": "supplier_terms_oceanparts.pdf",
+      "effective_date": "2024-01-15",
+      "owner": "OceanParts Ltd",
+      "age_months": 34,
+      "stale": true,
+      "undated": false
+    }
+  ],
+  "conflicts": [
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "spares_catalogue.csv"
+      ],
+      "unit": "day",
+      "topic": "lube oil filter type lead time",
+      "shared_terms": [
+        "filter",
+        "lead",
+        "lub",
+        "oil",
+        "tim",
+        "typ"
+      ],
+      "sentence_a": "Catalogue item SP-1001 (Lube oil filter type 5) is quoted at USD 219.04 with a lead time of 28 days.",
+      "sentence_b": "sku: SP-1001 | description: Lube oil filter type 5 | category: Filter | supplier: MarinePro Supplies | unit_price_usd: 179.04 | stock: 30 | lead_time_days: 21 | dispatch_port: Dubai",
+      "raw_a": "28 days",
+      "raw_b": "21 day",
+      "value_a": 28.0,
+      "value_b": 21.0,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": null,
+      "newer_doc": null,
+      "newer_raw": null,
+      "id": "x01"
+    },
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "spares_catalogue.csv"
+      ],
+      "unit": "usd",
+      "topic": "lube oil filter type lead time",
+      "shared_terms": [
+        "filter",
+        "lead",
+        "lub",
+        "oil",
+        "tim",
+        "typ"
+      ],
+      "sentence_a": "Catalogue item SP-1001 (Lube oil filter type 5) is quoted at USD 219.04 with a lead time of 28 days.",
+      "sentence_b": "sku: SP-1001 | description: Lube oil filter type 5 | category: Filter | supplier: MarinePro Supplies | unit_price_usd: 179.04 | stock: 30 | lead_time_days: 21 | dispatch_port: Dubai",
+      "raw_a": "USD 219.04",
+      "raw_b": "179.04 usd",
+      "value_a": 219.04,
+      "value_b": 179.04,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": null,
+      "newer_doc": null,
+      "newer_raw": null,
+      "id": "x02"
+    },
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "spares_catalogue.csv"
+      ],
+      "unit": "day",
+      "topic": "flange gasket type lead time",
+      "shared_terms": [
+        "flang",
+        "gasket",
+        "lead",
+        "tim",
+        "typ"
+      ],
+      "sentence_a": "Catalogue item SP-1000 (Flange gasket type 9) is quoted at USD 378.00 with a lead time of 21 days.",
+      "sentence_b": "sku: SP-1000 | description: Flange gasket type 9 | category: Gasket | supplier: MarinePro Supplies | unit_price_usd: 338.0 | stock: 38 | lead_time_days: 14 | dispatch_port: Rotterdam",
+      "raw_a": "21 days",
+      "raw_b": "14 day",
+      "value_a": 21.0,
+      "value_b": 14.0,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": null,
+      "newer_doc": null,
+      "newer_raw": null,
+      "id": "x03"
+    },
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "spares_catalogue.csv"
+      ],
+      "unit": "usd",
+      "topic": "flange gasket type lead time",
+      "shared_terms": [
+        "flang",
+        "gasket",
+        "lead",
+        "tim",
+        "typ"
+      ],
+      "sentence_a": "Catalogue item SP-1000 (Flange gasket type 9) is quoted at USD 378.00 with a lead time of 21 days.",
+      "sentence_b": "sku: SP-1000 | description: Flange gasket type 9 | category: Gasket | supplier: MarinePro Supplies | unit_price_usd: 338.0 | stock: 38 | lead_time_days: 14 | dispatch_port: Rotterdam",
+      "raw_a": "USD 378.00",
+      "raw_b": "338.0 usd",
+      "value_a": 378.0,
+      "value_b": 338.0,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": null,
+      "newer_doc": null,
+      "newer_raw": null,
+      "id": "x04"
+    },
+    {
+      "docs": [
+        "procurement_policy.pdf",
+        "supplier_terms_marinepro.pdf"
+      ],
+      "unit": "day",
+      "topic": "payment invoice date",
+      "shared_terms": [
+        "dat",
+        "invoic",
+        "payment"
+      ],
+      "sentence_a": "Standard supplier payment terms are 60 days from invoice date.",
+      "sentence_b": "Payment is due within 30 days of invoice date.",
+      "raw_a": "60 days",
+      "raw_b": "30 days",
+      "value_a": 60.0,
+      "value_b": 30.0,
+      "confidence": "high",
+      "effective_a": "2025-01-01",
+      "effective_b": "2025-03-01",
+      "newer_doc": "supplier_terms_marinepro.pdf",
+      "newer_raw": "30 days",
+      "id": "x05"
+    },
+    {
+      "docs": [
+        "procurement_policy.pdf",
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "unit": "day",
+      "topic": "payment invoice date",
+      "shared_terms": [
+        "dat",
+        "invoic",
+        "payment"
+      ],
+      "sentence_a": "Standard supplier payment terms are 60 days from invoice date.",
+      "sentence_b": "Payment is due within 45 days of invoice date.",
+      "raw_a": "60 days",
+      "raw_b": "45 days",
+      "value_a": 60.0,
+      "value_b": 45.0,
+      "confidence": "high",
+      "effective_a": "2025-01-01",
+      "effective_b": "2024-01-15",
+      "newer_doc": "procurement_policy.pdf",
+      "newer_raw": "60 days",
+      "id": "x06"
+    },
+    {
+      "docs": [
+        "procurement_policy.pdf",
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "unit": "month",
+      "topic": "standard warranty parts",
+      "shared_terms": [
+        "part",
+        "standard",
+        "warranty"
+      ],
+      "sentence_a": "Suppliers must provide a standard warranty of at least 12 months on all spare parts.",
+      "sentence_b": "The standard warranty on all OceanParts Ltd parts is 6 months from delivery.",
+      "raw_a": "12 months",
+      "raw_b": "6 months",
+      "value_a": 12.0,
+      "value_b": 6.0,
+      "confidence": "medium",
+      "effective_a": "2025-01-01",
+      "effective_b": "2024-01-15",
+      "newer_doc": "procurement_policy.pdf",
+      "newer_raw": "12 months",
+      "id": "x07"
+    }
+  ],
+  "scoped_differences": [
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "unit": "day",
+      "topic": "payment due within invoice date",
+      "shared_terms": [
+        "dat",
+        "due",
+        "invoic",
+        "payment",
+        "within"
+      ],
+      "sentence_a": "Payment is due within 30 days of invoice date.",
+      "sentence_b": "Payment is due within 45 days of invoice date.",
+      "raw_a": "30 days",
+      "raw_b": "45 days",
+      "value_a": 30.0,
+      "value_b": 45.0,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": "2024-01-15",
+      "newer_doc": "supplier_terms_marinepro.pdf",
+      "newer_raw": "30 days"
+    },
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "unit": "usd",
+      "topic": "minimum order value purchase",
+      "shared_terms": [
+        "minimum",
+        "order",
+        "purchas",
+        "valu"
+      ],
+      "sentence_a": "The minimum order value is 500 USD per purchase order.",
+      "sentence_b": "The minimum order value is 300 USD per purchase order.",
+      "raw_a": "500 USD",
+      "raw_b": "300 USD",
+      "value_a": 500.0,
+      "value_b": 300.0,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": "2024-01-15",
+      "newer_doc": "supplier_terms_marinepro.pdf",
+      "newer_raw": "500 USD"
+    },
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "unit": "%",
+      "topic": "express shipping carries surcharge",
+      "shared_terms": [
+        "carry",
+        "express",
+        "shipp",
+        "surcharg"
+      ],
+      "sentence_a": "Express shipping carries a surcharge of 10%.",
+      "sentence_b": "Express shipping carries a surcharge of 15%.",
+      "raw_a": "10%",
+      "raw_b": "15%",
+      "value_a": 10.0,
+      "value_b": 15.0,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": "2024-01-15",
+      "newer_doc": "supplier_terms_marinepro.pdf",
+      "newer_raw": "10%"
+    },
+    {
+      "docs": [
+        "supplier_terms_marinepro.pdf",
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "unit": "month",
+      "topic": "standard warranty parts delivery",
+      "shared_terms": [
+        "delivery",
+        "part",
+        "standard",
+        "warranty"
+      ],
+      "sentence_a": "The standard warranty on all MarinePro Supplies parts is 12 months from delivery.",
+      "sentence_b": "The standard warranty on all OceanParts Ltd parts is 6 months from delivery.",
+      "raw_a": "12 months",
+      "raw_b": "6 months",
+      "value_a": 12.0,
+      "value_b": 6.0,
+      "confidence": "high",
+      "effective_a": "2025-03-01",
+      "effective_b": "2024-01-15",
+      "newer_doc": "supplier_terms_marinepro.pdf",
+      "newer_raw": "12 months"
+    }
+  ],
+  "stale_documents": [
+    "supplier_terms_oceanparts.pdf"
+  ],
+  "undated_documents": []
+}

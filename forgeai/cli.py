@@ -1,4 +1,4 @@
-"""CLI:  build | chat | eval (regression mode)"""
+"""ForgeAI — Zero-Trust Agent Factory.  CLI:  build | chat | eval (regression mode)"""
 from __future__ import annotations
 import argparse, json, os, sys
 from .agent import Agent
@@ -17,7 +17,7 @@ def _llm(a, judge=False):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser("forgeai")
+    p = argparse.ArgumentParser("forgeai", description="ForgeAI — Zero-Trust Agent Factory")
     sub = p.add_subparsers(dest="cmd", required=True)
     def common(s):
         s.add_argument("--model", default="qwen2.5:3b-instruct")
@@ -31,15 +31,16 @@ def main(argv=None):
     b.add_argument("--auto", action="store_true", help="unattended: answer clarifying questions with a default")
     b.add_argument("--strict", action="store_true", help="abort if any requested topic is ungrounded")
     b.add_argument("--approve-requirements", action="store_true")
-    b.add_argument("--iters", type=int, default=3); b.add_argument("--cases", type=int, default=24)
+    b.add_argument("--iters", type=int, default=3)
     c = sub.add_parser("chat"); common(c); c.add_argument("agent"); c.add_argument("--show-trace", action="store_true")
     e = sub.add_parser("eval"); common(e); e.add_argument("agent"); e.add_argument("evalset")
+    e.add_argument("--split", choices=["all", "opt", "holdout"], default="all")
     a = p.parse_args(argv)
 
     if a.cmd == "build":
         appr = (lambda path: input(f"Edit {path} if needed, then press Enter to continue... ")) if a.approve_requirements else None
         build_agent(a.brief, a.docs, a.out, _llm(a), _llm(a, True) if a.judge_model else None,
-                    (lambda q: DEFAULT_ANSWER) if a.auto else None, a.iters, a.cases, strict=a.strict,
+                    (lambda q: DEFAULT_ANSWER) if a.auto else None, a.iters, strict=a.strict,
                     approve_fn=appr, mock=a.mock)
     elif a.cmd == "chat":
         ag, hist = Agent.from_file(a.agent, _llm(a)), []
@@ -59,9 +60,12 @@ def main(argv=None):
     else:  # regression mode: old eval set vs (re)generated agent
         ag_path = os.path.abspath(a.agent)
         defn = json.load(open(ag_path)); cases = json.load(open(a.evalset))["cases"]
-        res, jud = make_runner(_llm(a), Judge(_llm(a, True) if a.judge_model else None), cases, os.path.dirname(ag_path))(defn)
+        if a.split != "all":
+            cases = [c for c in cases if c.get("split", "opt") == a.split]
+        res, jud, can = make_runner(_llm(a), Judge(_llm(a, True) if a.judge_model else None), cases, os.path.dirname(ag_path))(defn)
         agg = Judge.aggregate(jud)
         print(json.dumps(agg, indent=2))
+        print("judge canary:", "JUDGE_DRIFT" if can["drift"] else "ok")
         for j in jud:
             if not j["passed"]:
                 print("FAIL", j["id"], j["type"], j["question"])

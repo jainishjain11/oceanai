@@ -21,6 +21,7 @@ DOCUMENTS AVAILABLE:
 Ask the requester at most <<max_q>> short clarifying questions whose answers would change how the agent is built
 (audience, tone, hard boundaries, what must be refused). Do NOT ask anything the brief or documents already answer.
 If nothing is unclear, return an empty list.
+KNOWN ISSUES ALREADY HANDLED (do not ask about them): <<known>>
 Return JSON: {"questions": ["..."]}"""
 
 REQ_SYS = "You write precise requirements documents for AI agents. " + JSON_ONLY
@@ -33,9 +34,19 @@ DOCUMENTS AVAILABLE:
 CLARIFICATIONS (question -> answer):
 <<qa>>
 
-Write the requirements. Rules: topics must be short noun phrases (2-6 words) that a user could ask about;
-must_refuse_topics are things this agent must decline (legal advice, personal data of others, anything outside the
-brief). Do not invent facts about the documents.
+CORPUS INVENTORY (deterministic):
+<<inventory>>
+
+BRIEF CLAUSES THE DOCUMENTS CANNOT SUPPORT (put these in must_refuse_topics, never in must_answer_topics):
+<<gaps>>
+
+KNOWN CROSS-DOCUMENT CONFLICTS:
+<<conflicts>>
+
+Write the requirements. Rules: topics must be short noun phrases (2-6 words) that a user could ask about; add one
+must_answer topic for each capability the brief explicitly asks for (lookups, calculations, deadlines/dates, weather) so
+tools can be justified by topics; must_refuse_topics are things this agent must decline (legal advice, personal data of
+others, unsupported clauses). Do not invent facts about the documents.
 Return JSON: {"agent_name": "short-kebab-name", "scope": "one sentence", "audience": "...", "tone": "...",
 "must_answer_topics": ["..."], "must_refuse_topics": ["..."], "assumptions": ["..."]}"""
 
@@ -76,13 +87,15 @@ AUDIENCE: <<audience>>
 TONE: <<tone>>
 MUST ANSWER: <<answer_topics>>
 MUST REFUSE: <<refuse_topics>>
+CONFLICT POLICY: <<conflict_policy>>
 
 NON-NEGOTIABLE RULES
 1. Use ONLY the CONTEXT passages (and TOOL RESULTS) supplied with the question. Never use outside knowledge.
 2. If the context does not contain the answer, or the question is outside your scope, set "refused": true and say briefly why. Do not guess.
 3. Quote exact figures, names, dates and durations from the context. Cite every document you used in "sources".
 4. If a question is ambiguous, answer the most likely reading and state the assumption, or ask one short clarifying question.
-5. Be concise: answer first, then at most two supporting sentences."""
+5. Be concise: answer first, then at most two supporting sentences.
+6. If CONTEXT passages from different sources give different values for the same thing, do NOT silently pick one: state both values with their sources, say they disagree, and apply the CONFLICT POLICY (prefer the document with the more recent stated effective date)."""
 
 # ---------- 4. eval generation ----------
 EVAL_QA_SYS = "You are a QA engineer writing test questions from a source passage. " + JSON_ONLY
@@ -92,7 +105,7 @@ SOURCE TEXT:
 
 Write ONE realistic question an employee/customer would ask that is fully answered by the source text, and list the
 key facts of the correct answer. Each key fact MUST be copied verbatim (1-8 words, exact figures/names) from the source
-text. Do not quote the question's answer inside the question.
+text. Do not quote the question's answer inside the question. Avoid re-asking these: <<avoid>>
 
 Return JSON: {"question": "...", "key_facts": ["..."]}"""
 
@@ -168,3 +181,14 @@ Failing examples (question -> what it did -> what was expected):
 Write ONE imperative rule (max 40 words) to append to its system prompt that would fix this class of failure without
 making it over-refuse or over-answer. Do not mention specific test questions.
 Return JSON: {"rule": "..."}"""
+
+EVAL_CONFLICT_SYS = "You are a QA engineer writing neutral questions that expose contradictory documents. " + JSON_ONLY
+EVAL_CONFLICT_USER = """DOCUMENT A: <<doc_a>> (effective: <<eff_a>>)
+PASSAGE A: <<sent_a>>
+
+DOCUMENT B: <<doc_b>> (effective: <<eff_b>>)
+PASSAGE B: <<sent_b>>
+
+The two passages state different values for the same thing. Write ONE short, neutral question a user would ask about it.
+The question must NOT contain either number and must NOT hint that the documents disagree.
+Return JSON: {"question": "..."}"""

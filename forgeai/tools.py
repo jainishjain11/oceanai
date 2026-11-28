@@ -82,17 +82,17 @@ def weather_forecast(ctx, city: str = "", **_) -> str:
 REGISTRY: dict[str, Tool] = {t.name: t for t in [
     Tool("csv_lookup", "Look up rows in a CSV file shipped with the documents (exact/partial match on a column).",
          {"filename": "csv file name", "column": "column to search (optional)", "value": "text to look for"},
-         r"catalog|lookup|look up|part number|sku|inventory|stock|price list|spares|spreadsheet|table|record|supplier",
+         r"\b(?:catalog(?:ue)?|look ?up|part numbers?|skus?|inventory|stock|price list|spares?|spreadsheet)\b",
          csv_lookup, needs_csv=True),
     Tool("calculator", "Evaluate an arithmetic expression exactly (quotes, totals, unit conversions, pro-rata).",
          {"expression": "arithmetic expression, e.g. 12*45.5"},
-         r"calculat|compute|total cost|quote|convert|discount|budget|percentage|pro.?rata|multipl|sum of|cost|price",
+         r"\b(?:calculat\w*|compute|totals?|quot(?:e|es|ing)|convert\w*|discounts?|budget|percentage|pro.?rata|multipl\w*|costs?|prices?)\b",
          calculator),
     Tool("current_date", "Return today's date (for deadlines, expiry, 'days until' questions).",
-         {}, r"today|current date|deadline|due date|expir|days until|days left|overdue|lead time|renewal",
+         {}, r"\b(?:today|current date|deadlines?|due dates?|expir\w*|days until|days left|overdue|renewals?)\b",
          current_date),
     Tool("weather_forecast", "Current weather for a city via the keyless open-meteo API.",
-         {"city": "city name"}, r"weather|forecast|temperature|wind|rain|sea state|swell|storm", weather_forecast),
+         {"city": "city name"}, r"\b(?:weather|forecast|temperature|wind|rain|sea state|swell|storm)\b", weather_forecast),
 ]}
 
 

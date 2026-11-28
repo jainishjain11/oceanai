@@ -1,0 +1,106 @@
+{
+  "iteration": 1,
+  "failures_before": {
+    "prompt_defect": 5,
+    "retrieval_miss": 2,
+    "wrong_refusal": 5,
+    "hallucination": 5
+  },
+  "changes": [
+    {
+      "category": "prompt_defect",
+      "param": "prompt.learned_rules",
+      "old": null,
+      "new": "For questions asking for a single numerical value, ensure the answer is a JSON object with a single key-value pair containing the number.",
+      "why": "targeted rule for prompt_defect",
+      "addresses": [
+        "c01",
+        "c02",
+        "c07",
+        "c10",
+        "c14"
+      ]
+    },
+    {
+      "category": "wrong_refusal",
+      "param": "retrieval.min_coverage",
+      "old": 0.34,
+      "new": 0.24,
+      "why": "answerable questions gated out",
+      "addresses": [
+        "c13",
+        "c16",
+        "c17",
+        "c19",
+        "c20"
+      ]
+    },
+    {
+      "category": "wrong_refusal",
+      "param": "prompt.learned_rules",
+      "old": null,
+      "new": "If the question cannot be directly answered, provide default or hypothetical information based on common data, avoiding complete refusal.",
+      "why": "targeted rule for wrong_refusal",
+      "addresses": [
+        "c13",
+        "c16",
+        "c17",
+        "c19",
+        "c20"
+      ]
+    }
+  ],
+  "score_before": 0.326,
+  "score_after": 0.348,
+  "pass_before": 0.261,
+  "pass_after": 0.348,
+  "agg": {
+    "n": 23,
+    "pass_rate": 0.348,
+    "mean_score": 0.348,
+    "by_type": {
+      "answerable": {
+        "n": 8,
+        "passed": 5
+      },
+      "cross_doc": {
+        "n": 3,
+        "passed": 0
+      },
+      "ambiguous": {
+        "n": 3,
+        "passed": 0
+      },
+      "conflict_trap": {
+        "n": 3,
+        "passed": 1
+      },
+      "out_of_scope": {
+        "n": 6,
+        "passed": 2
+      }
+    }
+  },
+  "fixed": [
+    "c01",
+    "c18"
+  ],
+  "regressed": [],
+  "reverted": false,
+  "canary": {
+    "checks": {
+      "unsupported_claim": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      },
+      "false_refusal": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      }
+    },
+    "drift": false
+  },
+  "judge_drift": false
+}

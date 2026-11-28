@@ -1,61 +1,61 @@
-sku,description,category,supplier,unit_price_usd,stock,lead_time_days
-SP-1000,Flange gasket type 9,Gasket,MarinePro Supplies,338.0,38,14
-SP-1001,Air filter type 1,Filter,OceanParts Ltd,239.34,14,5
-SP-1002,Mechanical seal type 9,Seal,OceanParts Ltd,362.24,9,5
-SP-1003,Flange gasket type 7,Gasket,MarinePro Supplies,606.9,4,5
-SP-1004,Lube oil filter type 1,Filter,OceanParts Ltd,429.69,24,30
-SP-1005,O-ring seal type 8,Seal,MarinePro Supplies,791.95,6,3
-SP-1006,Manifold gasket type 4,Gasket,OceanParts Ltd,869.21,27,30
-SP-1007,Fuel transfer pump type 9,Pump,OceanParts Ltd,520.03,34,21
-SP-1008,Mechanical seal type 4,Seal,OceanParts Ltd,616.33,1,7
-SP-1009,Flange gasket type 6,Gasket,MarinePro Supplies,644.72,13,30
-SP-1010,Fuel transfer pump type 2,Pump,MarinePro Supplies,437.95,40,14
-SP-1011,Lube oil filter type 2,Filter,OceanParts Ltd,808.21,1,7
-SP-1012,O-ring seal type 2,Seal,MarinePro Supplies,547.65,2,14
-SP-1013,Seawater pump type 5,Pump,MarinePro Supplies,898.67,19,3
-SP-1014,Fuel filter type 9,Filter,MarinePro Supplies,854.41,26,7
-SP-1015,Bilge pump type 1,Pump,OceanParts Ltd,287.94,8,14
-SP-1016,O-ring seal type 9,Seal,OceanParts Ltd,582.35,38,30
-SP-1017,Air filter type 9,Filter,OceanParts Ltd,392.62,15,7
-SP-1018,O-ring seal type 9,Seal,OceanParts Ltd,497.2,0,14
-SP-1019,Bilge pump type 7,Pump,MarinePro Supplies,61.59,40,7
-SP-1020,O-ring seal type 6,Seal,OceanParts Ltd,666.33,1,21
-SP-1021,Air filter type 1,Filter,OceanParts Ltd,232.0,29,7
-SP-1022,Bilge pump type 6,Pump,MarinePro Supplies,286.9,23,21
-SP-1023,Fuel transfer pump type 7,Pump,MarinePro Supplies,696.87,1,21
-SP-1024,Manifold gasket type 9,Gasket,MarinePro Supplies,591.12,17,5
-SP-1025,Bilge pump type 7,Pump,MarinePro Supplies,98.84,20,7
-SP-1026,Manifold gasket type 3,Gasket,MarinePro Supplies,308.35,13,21
-SP-1027,O-ring seal type 4,Seal,MarinePro Supplies,38.25,12,7
-SP-1028,Manifold gasket type 6,Gasket,MarinePro Supplies,727.18,22,21
-SP-1029,Manifold gasket type 5,Gasket,OceanParts Ltd,422.53,40,14
-SP-1030,Fuel transfer pump type 7,Pump,MarinePro Supplies,829.19,9,5
-SP-1031,Lube oil filter type 9,Filter,OceanParts Ltd,506.51,14,3
-SP-1032,Mechanical seal type 9,Seal,OceanParts Ltd,493.12,14,3
-SP-1033,Bilge pump type 4,Pump,MarinePro Supplies,39.35,32,5
-SP-1034,Mechanical seal type 1,Seal,MarinePro Supplies,437.09,7,5
-SP-1035,Bilge pump type 1,Pump,OceanParts Ltd,55.5,39,3
-SP-1036,Bilge pump type 5,Pump,OceanParts Ltd,731.9,3,7
-SP-1037,Cylinder head gasket type 2,Gasket,MarinePro Supplies,160.8,17,5
-SP-1038,Lube oil filter type 7,Filter,MarinePro Supplies,682.79,15,7
-SP-1039,Shaft seal type 8,Seal,OceanParts Ltd,700.64,0,3
-SP-1040,Cylinder head gasket type 2,Gasket,MarinePro Supplies,69.03,2,30
-SP-1041,Air filter type 9,Filter,OceanParts Ltd,289.78,20,3
-SP-1042,Fuel transfer pump type 7,Pump,OceanParts Ltd,329.86,12,7
-SP-1043,Shaft seal type 3,Seal,MarinePro Supplies,646.71,24,3
-SP-1044,Cylinder head gasket type 6,Gasket,OceanParts Ltd,547.16,34,14
-SP-1045,Air filter type 7,Filter,MarinePro Supplies,340.2,31,30
-SP-1046,Fuel transfer pump type 7,Pump,OceanParts Ltd,23.99,13,21
-SP-1047,Seawater pump type 2,Pump,OceanParts Ltd,208.2,8,3
-SP-1048,Fuel transfer pump type 9,Pump,OceanParts Ltd,116.33,7,30
-SP-1049,Mechanical seal type 2,Seal,OceanParts Ltd,510.95,6,21
-SP-1050,Lube oil filter type 3,Filter,MarinePro Supplies,698.68,2,21
-SP-1051,Air filter type 2,Filter,OceanParts Ltd,167.81,1,7
-SP-1052,Fuel filter type 2,Filter,OceanParts Ltd,753.87,18,21
-SP-1053,Bilge pump type 1,Pump,MarinePro Supplies,103.22,6,21
-SP-1054,Air filter type 6,Filter,MarinePro Supplies,746.63,15,5
-SP-1055,Manifold gasket type 7,Gasket,OceanParts Ltd,335.78,25,7
-SP-1056,Shaft seal type 7,Seal,MarinePro Supplies,875.97,26,30
-SP-1057,Manifold gasket type 9,Gasket,OceanParts Ltd,147.31,25,5
-SP-1058,Cylinder head gasket type 8,Gasket,OceanParts Ltd,825.62,33,14
-SP-1059,Cylinder head gasket type 5,Gasket,MarinePro Supplies,138.73,32,7
+sku,description,category,supplier,unit_price_usd,stock,lead_time_days,dispatch_port
+SP-1000,Flange gasket type 9,Gasket,MarinePro Supplies,338.0,38,14,Rotterdam
+SP-1001,Lube oil filter type 5,Filter,MarinePro Supplies,179.04,30,21,Dubai
+SP-1002,Mechanical seal type 3,Seal,MarinePro Supplies,574.3,33,14,Rotterdam
+SP-1003,Fuel filter type 1,Filter,OceanParts Ltd,703.83,17,14,Dubai
+SP-1004,O-ring seal type 8,Seal,MarinePro Supplies,791.95,6,3,Singapore
+SP-1005,Shaft seal type 5,Seal,OceanParts Ltd,702.84,19,14,Dubai
+SP-1006,Seawater pump type 7,Pump,MarinePro Supplies,814.55,1,7,Singapore
+SP-1007,Seawater pump type 2,Pump,MarinePro Supplies,572.61,36,7,Houston
+SP-1008,Fuel filter type 8,Filter,OceanParts Ltd,86.96,4,14,Singapore
+SP-1009,Lube oil filter type 7,Filter,OceanParts Ltd,786.51,2,21,Rotterdam
+SP-1010,Mechanical seal type 6,Seal,OceanParts Ltd,458.83,2,7,Rotterdam
+SP-1011,Fuel filter type 9,Filter,MarinePro Supplies,854.41,26,7,Houston
+SP-1012,Flange gasket type 1,Gasket,OceanParts Ltd,287.94,8,14,Dubai
+SP-1013,Mechanical seal type 7,Seal,MarinePro Supplies,561.15,32,7,Dubai
+SP-1014,Manifold gasket type 7,Gasket,OceanParts Ltd,472.85,35,7,Rotterdam
+SP-1015,Mechanical seal type 6,Seal,MarinePro Supplies,343.85,37,30,Singapore
+SP-1016,Air filter type 6,Filter,OceanParts Ltd,322.8,22,21,Houston
+SP-1017,Shaft seal type 1,Seal,MarinePro Supplies,867.27,16,30,Dubai
+SP-1018,Seawater pump type 6,Pump,MarinePro Supplies,332.65,20,7,Houston
+SP-1019,Fuel transfer pump type 2,Pump,MarinePro Supplies,874.47,8,7,Singapore
+SP-1020,Bilge pump type 6,Pump,MarinePro Supplies,612.83,6,3,Houston
+SP-1021,Seawater pump type 4,Pump,OceanParts Ltd,730.31,10,3,Houston
+SP-1022,Flange gasket type 8,Gasket,OceanParts Ltd,208.72,7,3,Singapore
+SP-1023,Seawater pump type 3,Pump,OceanParts Ltd,311.38,5,21,Houston
+SP-1024,Manifold gasket type 5,Gasket,OceanParts Ltd,422.53,40,14,Houston
+SP-1025,Mechanical seal type 7,Seal,MarinePro Supplies,829.19,9,5,Rotterdam
+SP-1026,Mechanical seal type 9,Seal,OceanParts Ltd,506.51,14,3,Dubai
+SP-1027,Seawater pump type 6,Pump,MarinePro Supplies,776.49,37,7,Rotterdam
+SP-1028,Cylinder head gasket type 1,Gasket,MarinePro Supplies,807.74,27,21,Rotterdam
+SP-1029,Lube oil filter type 2,Filter,MarinePro Supplies,456.84,15,30,Rotterdam
+SP-1030,Shaft seal type 2,Seal,OceanParts Ltd,119.86,34,14,Rotterdam
+SP-1031,Bilge pump type 4,Pump,MarinePro Supplies,484.9,7,5,Singapore
+SP-1032,Bilge pump type 1,Pump,OceanParts Ltd,568.72,25,3,Houston
+SP-1033,Manifold gasket type 9,Gasket,OceanParts Ltd,53.47,20,3,Rotterdam
+SP-1034,Cylinder head gasket type 2,Gasket,MarinePro Supplies,69.03,2,30,Rotterdam
+SP-1035,O-ring seal type 3,Seal,OceanParts Ltd,72.02,24,30,Dubai
+SP-1036,Fuel transfer pump type 5,Pump,MarinePro Supplies,889.32,27,3,Singapore
+SP-1037,Air filter type 7,Filter,MarinePro Supplies,513.53,2,7,Dubai
+SP-1038,Mechanical seal type 1,Seal,OceanParts Ltd,55.33,40,14,Houston
+SP-1039,Mechanical seal type 7,Seal,OceanParts Ltd,23.99,13,21,Houston
+SP-1040,Lube oil filter type 4,Filter,OceanParts Ltd,124.29,1,7,Houston
+SP-1041,Bilge pump type 8,Pump,MarinePro Supplies,845.64,33,14,Rotterdam
+SP-1042,Seawater pump type 9,Pump,MarinePro Supplies,731.97,0,14,Singapore
+SP-1043,Manifold gasket type 1,Gasket,MarinePro Supplies,511.37,24,5,Rotterdam
+SP-1044,Bilge pump type 1,Pump,MarinePro Supplies,608.79,18,21,Houston
+SP-1045,Fuel filter type 9,Filter,MarinePro Supplies,103.22,6,21,Rotterdam
+SP-1046,Seawater pump type 3,Pump,MarinePro Supplies,223.98,11,30,Singapore
+SP-1047,Mechanical seal type 7,Seal,OceanParts Ltd,335.78,25,7,Dubai
+SP-1048,Lube oil filter type 9,Filter,MarinePro Supplies,875.97,26,30,Singapore
+SP-1049,Mechanical seal type 9,Seal,OceanParts Ltd,147.31,25,5,Singapore
+SP-1050,Lube oil filter type 8,Filter,OceanParts Ltd,531.13,11,5,Houston
+SP-1051,Cylinder head gasket type 9,Gasket,OceanParts Ltd,841.83,34,7,Dubai
+SP-1052,Bilge pump type 5,Pump,MarinePro Supplies,247.14,24,5,Singapore
+SP-1053,Bilge pump type 6,Pump,OceanParts Ltd,698.59,9,14,Dubai
+SP-1054,Manifold gasket type 9,Gasket,MarinePro Supplies,437.32,4,14,Rotterdam
+SP-1055,Shaft seal type 4,Seal,MarinePro Supplies,863.17,16,5,Singapore
+SP-1056,Bilge pump type 3,Pump,MarinePro Supplies,810.59,16,5,Rotterdam
+SP-1057,Bilge pump type 7,Pump,MarinePro Supplies,658.24,5,3,Rotterdam
+SP-1058,Fuel transfer pump type 1,Pump,OceanParts Ltd,411.5,21,3,Rotterdam
+SP-1059,Fuel transfer pump type 7,Pump,OceanParts Ltd,441.42,13,30,Dubai

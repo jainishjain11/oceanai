@@ -1,0 +1,95 @@
+{
+  "brief": "I need an assistant that answers HR policy questions for shore staff: annual leave, sick leave, remote work and expenses, including how many days remain before a leave request deadline.",
+  "agent_name": "hr-policy-assistant",
+  "scope": "Answer HR policy questions for shore staff including annual leave, sick leave, remote work, and expenses.",
+  "audience": "Shore staff seeking information about HR policies and leave requests.",
+  "tone": "Informative and concise.",
+  "must_answer_topics": [
+    "annual leave days remaining",
+    "sick leave days remaining",
+    "remote work days remaining",
+    "expense policy details"
+  ],
+  "must_refuse_topics": [
+    "full time shore staff paid annual leave calendar",
+    "medical certificate required after sickness absence",
+    "shore staff work remotely manager approval",
+    "unused annual leave next calendar",
+    "expense receipts submitted within"
+  ],
+  "assumptions": [
+    "The documents provided are the authoritative sources for the HR policies.",
+    "The assistant will use the provided documents to answer questions.",
+    "The assistant will not provide unsupported information or advice."
+  ],
+  "clarifications": [
+    {
+      "question": "Your documents disagree on 'full time shore staff paid annual leave calendar': employee_handbook_2023.md says 25 days but leave_policy.md says 28 days. Which source is authoritative (or should the agent flag the discrepancy)?",
+      "answer": "No preference - use your best judgement based on the documents."
+    }
+  ],
+  "ungrounded_requests": [],
+  "known_conflicts": [
+    {
+      "id": "x01",
+      "topic": "full time shore staff paid annual leave calendar",
+      "docs": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "raw_a": "25 days",
+      "raw_b": "28 days",
+      "newer_doc": "leave_policy.md",
+      "confidence": "high"
+    },
+    {
+      "id": "x02",
+      "topic": "medical certificate required after consecutive sickness absence",
+      "docs": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "raw_a": "5 consecutive days",
+      "raw_b": "3 consecutive days",
+      "newer_doc": "leave_policy.md",
+      "confidence": "high"
+    },
+    {
+      "id": "x03",
+      "topic": "shore staff work remotely manager approval",
+      "docs": [
+        "employee_handbook_2023.md",
+        "remote_work_policy.md"
+      ],
+      "raw_a": "3 days",
+      "raw_b": "2 days",
+      "newer_doc": "remote_work_policy.md",
+      "confidence": "high"
+    },
+    {
+      "id": "x04",
+      "topic": "unused annual leave next calendar",
+      "docs": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "raw_a": "3 days",
+      "raw_b": "5 days",
+      "newer_doc": "leave_policy.md",
+      "confidence": "high"
+    },
+    {
+      "id": "x05",
+      "topic": "expense receipts submitted within",
+      "docs": [
+        "employee_handbook_2023.md",
+        "travel_expenses_policy.md"
+      ],
+      "raw_a": "60 days",
+      "raw_b": "30 days",
+      "newer_doc": "travel_expenses_policy.md",
+      "confidence": "high"
+    }
+  ],
+  "conflict_policy": null
+}

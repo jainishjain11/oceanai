@@ -1,0 +1,100 @@
+{
+  "brief_clauses": [
+    {
+      "request": "HR policy",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "leave_policy.md",
+      "tool": null
+    },
+    {
+      "request": "shore staff",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "employee_handbook_2023.md",
+      "tool": null
+    },
+    {
+      "request": "annual leave",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "leave_policy.md",
+      "tool": null
+    },
+    {
+      "request": "sick leave",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "leave_policy.md",
+      "tool": null
+    },
+    {
+      "request": "remote work",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "remote_work_policy.md",
+      "tool": null
+    },
+    {
+      "request": "expenses",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "travel_expenses_policy.md",
+      "tool": null
+    },
+    {
+      "request": "how many days remain before a leave request deadline",
+      "status": "supported_by_tool",
+      "coverage": 0.48,
+      "missing_terms": [
+        "deadlin"
+      ],
+      "evidence_doc": "leave_policy.md",
+      "tool": "current_date"
+    }
+  ],
+  "topics": [
+    {
+      "topic": "annual leave days remaining",
+      "coverage": 0.55,
+      "status": "supported",
+      "reason": "All excerpts provide specific information about annual leave days for shore staff, including entitlement and request procedures.",
+      "evidence_doc": "leave_policy.md",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "sick leave days remaining",
+      "coverage": 0.61,
+      "status": "partial",
+      "reason": "The excerpts do not contain enough concrete information to answer typical questions about the topic, such as the exact number of sick leave days and the process for requesting sick leave.",
+      "evidence_doc": "leave_policy.md",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "remote work days remaining",
+      "coverage": 1.0,
+      "status": "supported",
+      "reason": "strong lexical coverage",
+      "evidence_doc": "remote_work_policy.md",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "expense policy details",
+      "coverage": 1.0,
+      "status": "supported",
+      "reason": "strong lexical coverage",
+      "evidence_doc": "travel_expenses_policy.md",
+      "missing_terms": [],
+      "tool": null
+    }
+  ]
+}

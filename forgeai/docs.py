@@ -21,7 +21,25 @@ class Chunk:
     kind: str
 
 
+def _unwrap(text: str) -> str:
+    """PDF extraction hard-wraps lines; re-join lines that do not end a sentence/heading so sentences stay whole."""
+    out: list[str] = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            out.append("")
+        elif out and out[-1] and not re.search(r"[.:;!?]\s*$", out[-1]):
+            out[-1] += " " + line
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
 def _read_pdf(path: str) -> str:
+    return _unwrap(_read_pdf_raw(path))
+
+
+def _read_pdf_raw(path: str) -> str:
     try:
         from pypdf import PdfReader
         return "\n\n".join((p.extract_text() or "") for p in PdfReader(path).pages)

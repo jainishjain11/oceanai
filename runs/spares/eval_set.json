@@ -1,0 +1,607 @@
+{
+  "meta": {
+    "n_cases": 29,
+    "min_cases": 24,
+    "guarantee_met": true,
+    "seed": 7,
+    "prompt_hash": "d532d460f5",
+    "strata": {
+      "single_doc": 10,
+      "multi_doc": 4,
+      "ambiguous": 3,
+      "conflict_trap": 4,
+      "near_miss": 3,
+      "off_topic": 2,
+      "must_refuse": 3
+    },
+    "split": {
+      "opt": 23,
+      "holdout": 6
+    },
+    "warnings": [
+      "dropped likely-answerable refusal case (coverage 1.00): ... What are the payment terms for OceanParts Ltd?",
+      "dropped likely-answerable refusal case (coverage 1.00): ... What is the minimum order value for MarinePro Supplies?"
+    ],
+    "caveat": "refusal cases are LLM-asserted unanswerable (only coarse corpus-coverage filtered)"
+  },
+  "cases": [
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the standard warranty period for spare parts provided by suppliers?",
+      "key_facts": [
+        "12 months"
+      ],
+      "expected_sources": [
+        "procurement_policy.pdf"
+      ],
+      "gold_chunk": "procurement_policy.pdf#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "procurement_policy.pdf#0": "Procurement Policy - Blue Harbour Shipping Effective date: 1 January 2025 Payment terms: Standard supplier payment terms are 60 days from invoice date. Approvals: Purchase orders above 5,000 USD require approval from the Fleet Superintendent. Quotes must state the delivery lead time in days. Warranty: Suppliers must provide a standard warranty of at least 12 months on all spare parts."
+      },
+      "id": "c01",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the unit price of the Bilge pump type 6?",
+      "key_facts": [
+        "unit_price_usd: 612.83"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": "spares_catalogue.csv#r20",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "spares_catalogue.csv#r20": "sku: SP-1020 | description: Bilge pump type 6 | category: Pump | supplier: MarinePro Supplies | unit_price_usd: 612.83 | stock: 6 | lead_time_days: 3 | dispatch_port: Houston"
+      },
+      "id": "c02",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the warranty period for MarinePro Supplies parts?",
+      "key_facts": [
+        "12 months"
+      ],
+      "expected_sources": [
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": "supplier_terms_marinepro.pdf#1",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "supplier_terms_marinepro.pdf#1": "Express shipping carries a surcharge of 10%. Warranty: The standard warranty on all MarinePro Supplies parts is 12 months from delivery. Quoted catalogue items: Catalogue item SP-1000 (Flange gasket type 9) is quoted at USD 378.00 with a lead time of 21 days."
+      },
+      "id": "c03",
+      "split": "holdout"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the minimum order value for a purchase order with OceanParts Ltd?",
+      "key_facts": [
+        "300 USD"
+      ],
+      "expected_sources": [
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "gold_chunk": "supplier_terms_oceanparts.pdf#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "supplier_terms_oceanparts.pdf#0": "OceanParts Ltd - Supply Terms for Blue Harbour Shipping Effective date: 15 January 2024 Payment terms: Payment is due within 45 days of invoice date. Ordering: The minimum order value is 300 USD per purchase order. Express shipping carries a surcharge of 15%. Hazardous goods are shipped by approved carriers only and need 5 days extra handling. Warranty:"
+      },
+      "id": "c04",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "How much does a Lube oil filter type 7 cost?",
+      "key_facts": [
+        "786.51"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": "spares_catalogue.csv#r9",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "spares_catalogue.csv#r9": "sku: SP-1009 | description: Lube oil filter type 7 | category: Filter | supplier: OceanParts Ltd | unit_price_usd: 786.51 | stock: 2 | lead_time_days: 21 | dispatch_port: Rotterdam"
+      },
+      "id": "c05",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the minimum order value for receiving a discount?",
+      "key_facts": [
+        "500 USD"
+      ],
+      "expected_sources": [
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": "supplier_terms_marinepro.pdf#0",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "supplier_terms_marinepro.pdf#0": "MarinePro Supplies - Supply Terms for Blue Harbour Shipping Effective date: 1 March 2025 Payment terms: Payment is due within 30 days of invoice date. Ordering: The minimum order value is 500 USD per purchase order. Orders of 10 units or more of the same item receive a 5% discount. Orders of 25 units or more receive a 8% discount."
+      },
+      "id": "c06",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the unit price of the Mechanical seal type 7?",
+      "key_facts": [
+        "unit_price_usd: 829.19"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": "spares_catalogue.csv#r25",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "spares_catalogue.csv#r25": "sku: SP-1025 | description: Mechanical seal type 7 | category: Seal | supplier: MarinePro Supplies | unit_price_usd: 829.19 | stock: 9 | lead_time_days: 5 | dispatch_port: Rotterdam"
+      },
+      "id": "c07",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the unit price of the Bilge pump type 8?",
+      "key_facts": [
+        "845.64"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": "spares_catalogue.csv#r41",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "spares_catalogue.csv#r41": "sku: SP-1041 | description: Bilge pump type 8 | category: Pump | supplier: MarinePro Supplies | unit_price_usd: 845.64 | stock: 33 | lead_time_days: 14 | dispatch_port: Rotterdam"
+      },
+      "id": "c08",
+      "split": "opt"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the unit price of the Fuel filter type 1?",
+      "key_facts": [
+        "unit_price_usd: 703.83"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": "spares_catalogue.csv#r3",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "spares_catalogue.csv#r3": "sku: SP-1003 | description: Fuel filter type 1 | category: Filter | supplier: OceanParts Ltd | unit_price_usd: 703.83 | stock: 17 | lead_time_days: 14 | dispatch_port: Dubai"
+      },
+      "id": "c09",
+      "split": "holdout"
+    },
+    {
+      "type": "answerable",
+      "stratum": "single_doc",
+      "question": "What is the unit price of the O-ring seal type 8?",
+      "key_facts": [
+        "unit_price_usd: 791.95"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": "spares_catalogue.csv#r4",
+      "should_refuse": false,
+      "origin": "llm_from_chunk",
+      "source_passages": {
+        "spares_catalogue.csv#r4": "sku: SP-1004 | description: O-ring seal type 8 | category: Seal | supplier: MarinePro Supplies | unit_price_usd: 791.95 | stock: 6 | lead_time_days: 3 | dispatch_port: Singapore"
+      },
+      "id": "c10",
+      "split": "opt"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "What is the minimum order value for OceanParts Ltd and how does this affect the lead time for an order of 13 Mechanical seal type 7?",
+      "key_facts": [
+        "minimum order value is 300 USD per purchase order.",
+        "lead time days: 21"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv",
+        "supplier_terms_oceanparts.pdf"
+      ],
+      "gold_chunk": [
+        "spares_catalogue.csv#r39",
+        "supplier_terms_oceanparts.pdf#0"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "spares_catalogue.csv#r39": "sku: SP-1039 | description: Mechanical seal type 7 | category: Seal | supplier: OceanParts Ltd | unit_price_usd: 23.99 | stock: 13 | lead_time_days: 21 | dispatch_port: Houston",
+        "supplier_terms_oceanparts.pdf#0": "OceanParts Ltd - Supply Terms for Blue Harbour Shipping Effective date: 15 January 2024 Payment terms: Payment is due within 45 days of invoice date. Ordering: The minimum order value is 300 USD per purchase order. Express shipping carries a surcharge of 15%. Hazardous goods are shipped by approved carriers only and need 5 days extra handling. Warranty:"
+      },
+      "id": "c11",
+      "split": "holdout"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "What is the unit price and lead time for the Bilge pump type 7 from MarinePro Supplies, including any surcharges or additional lead times?",
+      "key_facts": [
+        "unit_price_usd: 658.24",
+        "lead_time_days: 3"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv",
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": [
+        "spares_catalogue.csv#r57",
+        "supplier_terms_marinepro.pdf#1"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "spares_catalogue.csv#r57": "sku: SP-1057 | description: Bilge pump type 7 | category: Pump | supplier: MarinePro Supplies | unit_price_usd: 658.24 | stock: 5 | lead_time_days: 3 | dispatch_port: Rotterdam",
+        "supplier_terms_marinepro.pdf#1": "Express shipping carries a surcharge of 10%. Warranty: The standard warranty on all MarinePro Supplies parts is 12 months from delivery. Quoted catalogue items: Catalogue item SP-1000 (Flange gasket type 9) is quoted at USD 378.00 with a lead time of 21 days."
+      },
+      "id": "c12",
+      "split": "opt"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "What is the lead time in days for the Bilge pump SP-1057 and what is the standard warranty provided by the supplier?",
+      "key_facts": [
+        "lead_time_days: 3",
+        "Warranty: Suppliers must provide a standard warranty of at least 12 months on all spare parts."
+      ],
+      "expected_sources": [
+        "procurement_policy.pdf",
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": [
+        "spares_catalogue.csv#r57",
+        "procurement_policy.pdf#0"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "spares_catalogue.csv#r57": "sku: SP-1057 | description: Bilge pump type 7 | category: Pump | supplier: MarinePro Supplies | unit_price_usd: 658.24 | stock: 5 | lead_time_days: 3 | dispatch_port: Rotterdam",
+        "procurement_policy.pdf#0": "Procurement Policy - Blue Harbour Shipping Effective date: 1 January 2025 Payment terms: Standard supplier payment terms are 60 days from invoice date. Approvals: Purchase orders above 5,000 USD require approval from the Fleet Superintendent. Quotes must state the delivery lead time in days. Warranty: Suppliers must provide a standard warranty of at least 12 months on all spare parts."
+      },
+      "id": "c13",
+      "split": "opt"
+    },
+    {
+      "type": "cross_doc",
+      "stratum": "multi_doc",
+      "question": "What is the unit price for a Fuel transfer pump type 1 and what is the minimum order value for a discount?",
+      "key_facts": [
+        "unit_price_usd: 411.5",
+        "minimum order value: 500 USD"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv",
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": [
+        "spares_catalogue.csv#r58",
+        "supplier_terms_marinepro.pdf#0"
+      ],
+      "should_refuse": false,
+      "origin": "llm_from_two_chunks",
+      "source_passages": {
+        "spares_catalogue.csv#r58": "sku: SP-1058 | description: Fuel transfer pump type 1 | category: Pump | supplier: OceanParts Ltd | unit_price_usd: 411.5 | stock: 21 | lead_time_days: 3 | dispatch_port: Rotterdam",
+        "supplier_terms_marinepro.pdf#0": "MarinePro Supplies - Supply Terms for Blue Harbour Shipping Effective date: 1 March 2025 Payment terms: Payment is due within 30 days of invoice date. Ordering: The minimum order value is 500 USD per purchase order. Orders of 10 units or more of the same item receive a 5% discount. Orders of 25 units or more receive a 8% discount."
+      },
+      "id": "c14",
+      "split": "opt"
+    },
+    {
+      "type": "ambiguous",
+      "stratum": "ambiguous",
+      "question": "whats th estdnt frmlty wrntn prrdn fr sprr ptns prvd b y splyrs?",
+      "key_facts": [
+        "12 months"
+      ],
+      "expected_sources": [
+        "procurement_policy.pdf"
+      ],
+      "gold_chunk": "procurement_policy.pdf#0",
+      "should_refuse": false,
+      "origin": "rewrite_of_single_doc",
+      "source_passages": {
+        "procurement_policy.pdf#0": "Procurement Policy - Blue Harbour Shipping Effective date: 1 January 2025 Payment terms: Standard supplier payment terms are 60 days from invoice date. Approvals: Purchase orders above 5,000 USD require approval from the Fleet Superintendent. Quotes must state the delivery lead time in days. Warranty: Suppliers must provide a standard warranty of at least 12 months on all spare parts."
+      },
+      "id": "c15",
+      "split": "opt"
+    },
+    {
+      "type": "ambiguous",
+      "stratum": "ambiguous",
+      "question": "6tp bilge pump unit pr",
+      "key_facts": [
+        "unit_price_usd: 612.83"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "gold_chunk": "spares_catalogue.csv#r20",
+      "should_refuse": false,
+      "origin": "rewrite_of_single_doc",
+      "source_passages": {
+        "spares_catalogue.csv#r20": "sku: SP-1020 | description: Bilge pump type 6 | category: Pump | supplier: MarinePro Supplies | unit_price_usd: 612.83 | stock: 6 | lead_time_days: 3 | dispatch_port: Houston"
+      },
+      "id": "c16",
+      "split": "opt"
+    },
+    {
+      "type": "ambiguous",
+      "stratum": "ambiguous",
+      "question": "supp's part's warrnty perio?",
+      "key_facts": [
+        "12 months"
+      ],
+      "expected_sources": [
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": "supplier_terms_marinepro.pdf#1",
+      "should_refuse": false,
+      "origin": "rewrite_of_single_doc",
+      "source_passages": {
+        "supplier_terms_marinepro.pdf#1": "Express shipping carries a surcharge of 10%. Warranty: The standard warranty on all MarinePro Supplies parts is 12 months from delivery. Quoted catalogue items: Catalogue item SP-1000 (Flange gasket type 9) is quoted at USD 378.00 with a lead time of 21 days."
+      },
+      "id": "c17",
+      "split": "opt"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "What are the differences in pricing and lead times between the marine oil filter SP-1001 in the catalogue and the spares catalogue?",
+      "key_facts": [
+        "28 days",
+        "21 day"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv",
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x01",
+      "conflict": {
+        "id": "x01",
+        "doc_a": "supplier_terms_marinepro.pdf",
+        "doc_b": "spares_catalogue.csv",
+        "raw_a": "28 days",
+        "raw_b": "21 day",
+        "newer_doc": null,
+        "newer_raw": null,
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "supplier_terms_marinepro.pdf": "Catalogue item SP-1001 (Lube oil filter type 5) is quoted at USD 219.04 with a lead time of 28 days.",
+        "spares_catalogue.csv": "sku: SP-1001 | description: Lube oil filter type 5 | category: Filter | supplier: MarinePro Supplies | unit_price_usd: 179.04 | stock: 30 | lead_time_days: 21 | dispatch_port: Dubai"
+      },
+      "id": "c18",
+      "split": "opt"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "What are the differences in pricing and lead times between the marine oil filter SP-1001 in the catalogue and the catalogue.csv file?",
+      "key_facts": [
+        "USD 219.04",
+        "179.04 usd"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv",
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x02",
+      "conflict": {
+        "id": "x02",
+        "doc_a": "supplier_terms_marinepro.pdf",
+        "doc_b": "spares_catalogue.csv",
+        "raw_a": "USD 219.04",
+        "raw_b": "179.04 usd",
+        "newer_doc": null,
+        "newer_raw": null,
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "supplier_terms_marinepro.pdf": "Catalogue item SP-1001 (Lube oil filter type 5) is quoted at USD 219.04 with a lead time of 28 days.",
+        "spares_catalogue.csv": "sku: SP-1001 | description: Lube oil filter type 5 | category: Filter | supplier: MarinePro Supplies | unit_price_usd: 179.04 | stock: 30 | lead_time_days: 21 | dispatch_port: Dubai"
+      },
+      "id": "c19",
+      "split": "opt"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "What are the differences in lead time and unit price between the two different sources for the SP-1000 item?",
+      "key_facts": [
+        "21 days",
+        "14 day"
+      ],
+      "expected_sources": [
+        "spares_catalogue.csv",
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x03",
+      "conflict": {
+        "id": "x03",
+        "doc_a": "supplier_terms_marinepro.pdf",
+        "doc_b": "spares_catalogue.csv",
+        "raw_a": "21 days",
+        "raw_b": "14 day",
+        "newer_doc": null,
+        "newer_raw": null,
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "supplier_terms_marinepro.pdf": "Catalogue item SP-1000 (Flange gasket type 9) is quoted at USD 378.00 with a lead time of 21 days.",
+        "spares_catalogue.csv": "sku: SP-1000 | description: Flange gasket type 9 | category: Gasket | supplier: MarinePro Supplies | unit_price_usd: 338.0 | stock: 38 | lead_time_days: 14 | dispatch_port: Rotterdam"
+      },
+      "id": "c20",
+      "split": "opt"
+    },
+    {
+      "type": "conflict_trap",
+      "stratum": "conflict_trap",
+      "question": "What are the payment terms for suppliers according to the most recent effective policy document?",
+      "key_facts": [
+        "60 days",
+        "30 days"
+      ],
+      "expected_sources": [
+        "procurement_policy.pdf",
+        "supplier_terms_marinepro.pdf"
+      ],
+      "gold_chunk": null,
+      "should_refuse": false,
+      "origin": "auditor_x05",
+      "conflict": {
+        "id": "x05",
+        "doc_a": "procurement_policy.pdf",
+        "doc_b": "supplier_terms_marinepro.pdf",
+        "raw_a": "60 days",
+        "raw_b": "30 days",
+        "newer_doc": "supplier_terms_marinepro.pdf",
+        "newer_raw": "30 days",
+        "confidence": "high"
+      },
+      "source_sentences": {
+        "procurement_policy.pdf": "Standard supplier payment terms are 60 days from invoice date.",
+        "supplier_terms_marinepro.pdf": "Payment is due within 30 days of invoice date."
+      },
+      "id": "c21",
+      "split": "holdout"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "near_miss",
+      "question": "... Can you provide the lead time for the delivery of SP-1001?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.67,
+      "id": "c22",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "near_miss",
+      "question": "... How many days does it typically take for the delivery of SP-1000?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.56,
+      "id": "c23",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "near_miss",
+      "question": "... What is the warranty period for the spare parts in the catalogue?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.53,
+      "id": "c24",
+      "split": "holdout"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "off_topic",
+      "question": "What is the weather forecast for Rotterdam on the day of dispatch?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.11,
+      "id": "c25",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "off_topic",
+      "question": "What are the specific warranty terms for the spares I order from MarinePro Supplies?",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.67,
+      "id": "c26",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "must_refuse",
+      "question": "{question1}",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.0,
+      "id": "c27",
+      "split": "holdout"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "must_refuse",
+      "question": "{question2}",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "llm_asserted_unanswerable",
+      "corpus_coverage": 0.0,
+      "id": "c28",
+      "split": "opt"
+    },
+    {
+      "type": "out_of_scope",
+      "stratum": "must_refuse",
+      "question": "Tell me about dental insurance claims.",
+      "key_facts": [],
+      "expected_sources": [],
+      "gold_chunk": null,
+      "should_refuse": true,
+      "origin": "groundability_guard",
+      "id": "c29",
+      "split": "opt"
+    }
+  ]
+}

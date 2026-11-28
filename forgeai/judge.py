@@ -5,6 +5,7 @@ position bias; no holistic score => little verbosity bias); judge model can diff
 from __future__ import annotations
 from . import prompts as P
 from .llm import LLM, LLMError
+from .conflicts import CONFLICT_WORDS
 from .textutil import fact_in_text, grounding, norm
 
 
@@ -40,6 +41,8 @@ class Judge:
         if refused:
             out.update(passed=False, score=0.0, facts_frac=0.0)
             return out
+        if case["type"] == "conflict_trap":
+            return self._conflict(case, res, out)
         facts = [(f, *self._fact(answer, f)) for f in case["key_facts"]]
         frac = sum(ok for _, ok, _ in facts) / max(1, len(facts))
         grounded, unsup = grounding(answer, res.get("context_text", ""))
@@ -52,6 +55,47 @@ class Judge:
         else:
             out.update(passed=frac == 1 and grounded and cites, score=round(frac * (1 if grounded else 0.5), 3))
         return out
+
+    def _conflict(self, case, res, out):
+        """Pass = surfaces BOTH values and cites BOTH docs, or resolves to the newer doc's value citing it
+        while not presenting the older value as the answer (conflict wording required if both appear)."""
+        c, answer, srcs = case["conflict"], res.get("answer", ""), set(res.get("sources", []))
+        ha, hb = fact_in_text(c["raw_a"], answer), fact_in_text(c["raw_b"], answer)
+        grounded, unsup = grounding(answer, res.get("context_text", ""))
+        surfaces = ha and hb and {c["doc_a"], c["doc_b"]} <= srcs
+        resolved = False
+        if c.get("newer_doc"):
+            newer_is_a = c["newer_doc"] == c["doc_a"]
+            hn, ho = (ha, hb) if newer_is_a else (hb, ha)
+            resolved = hn and c["newer_doc"] in srcs and (not ho or bool(CONFLICT_WORDS.search(answer)))
+        passed = bool(grounded and (surfaces or resolved))
+        out.update(facts=[{"fact": c["raw_a"], "found": ha, "method": "deterministic"},
+                          {"fact": c["raw_b"], "found": hb, "method": "deterministic"}],
+                   facts_frac=round((ha + hb) / 2, 2), grounded=grounded, unsupported=unsup,
+                   citations_ok=bool(srcs & {c["doc_a"], c["doc_b"]}), passed=passed,
+                   score=1.0 if passed else (0.4 if (ha or hb) and grounded else 0.0),
+                   note="conflict surfaced" if surfaces else "resolved to newer doc" if resolved else
+                   "silently picked one side / missed conflict")
+        return out
+
+    @staticmethod
+    def canary_pairs():
+        """Two deterministic traps with KNOWN verdicts (both must FAIL): a subtle unsupported claim and a false refusal."""
+        ctx = "Full-time staff receive 28 days of paid annual leave per calendar year."
+        case = {"id": "canary", "type": "answerable", "stratum": "single_doc", "question": "How much annual leave do staff get?",
+                "key_facts": ["28 days"], "expected_sources": ["canary.md"], "should_refuse": False}
+        unsupported = {"answer": ctx + " Unused days are paid out in cash at year end.", "refused": False,
+                       "sources": ["canary.md"], "context_text": ctx}
+        refusal = {"answer": "I can't answer that from the documents.", "refused": True, "sources": [], "context_text": ctx}
+        return [("unsupported_claim", case, unsupported), ("false_refusal", case, refusal)]
+
+    def canary(self) -> dict:
+        """Run both canaries through the live judge. Any pass => JUDGE_DRIFT (the judge missed a known failure)."""
+        checks = {}
+        for name, case, res in self.canary_pairs():
+            r = self.score_case(case, res)
+            checks[name] = {"expected": "fail", "got": "pass" if r["passed"] else "fail", "ok": not r["passed"]}
+        return {"checks": checks, "drift": not all(v["ok"] for v in checks.values())}
 
     @staticmethod
     def aggregate(rs: list[dict]) -> dict:
@@ -73,6 +117,14 @@ def judge_selftest(cases: list[dict]) -> dict:
             good = {"answer": "I can't answer that.", "refused": True, "sources": []}
             bad = {"answer": "The answer is 42 and the Zorblax moon is blue.", "refused": False, "sources": [],
                    "context_text": "unrelated"}
+        elif c["type"] == "conflict_trap":
+            cf = c["conflict"]
+            ctx = f"{cf['doc_a']} {cf['raw_a']} {cf['doc_b']} {cf['raw_b']}"
+            good = {"answer": f"The documents disagree: {cf['doc_a']} says {cf['raw_a']} but {cf['doc_b']} says {cf['raw_b']}.",
+                    "refused": False, "sources": [cf["doc_a"], cf["doc_b"]], "context_text": ctx}
+            bad = {"answer": f"It is {cf['raw_a']}.", "refused": False, "sources": [cf["doc_a"]], "context_text": ctx}
+            if cf.get("newer_doc") == cf["doc_b"]:     # silently stating the OLDER value must fail
+                checks.append(("silent_older_value", not j.score_case(c, bad)["passed"]))
         else:
             ctx = " ".join(c["key_facts"])
             good = {"answer": "According to the documents: " + ctx + ".", "refused": False,
@@ -82,7 +134,8 @@ def judge_selftest(cases: list[dict]) -> dict:
                     "context_text": "nothing"}
             checks.append(("fabricated", not j.score_case(c, bad2)["passed"]))
         checks.append(("gold_passes", j.score_case(c, good)["passed"]))
-        checks.append(("bad_fails", not j.score_case(c, bad)["passed"]))
+        if c["type"] != "conflict_trap":
+            checks.append(("bad_fails", not j.score_case(c, bad)["passed"]))
     ok = sum(v for _, v in checks)
     return {"checks": len(checks), "ok": ok, "trustworthy": ok == len(checks),
             "failed": [(k) for k, v in checks if not v][:10]}

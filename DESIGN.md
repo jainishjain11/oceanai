@@ -1,4 +1,4 @@
-# OceanAI Jr. GenAI Engineer assignment: analysis, design and defence
+# ForgeAI — Zero-Trust Agent Factory (v2): analysis, design and defence
 
 ## 1. Requirement breakdown (from OceanAI.pdf)
 **Problem:** build *ForgeAI*: input = one-paragraph brief + document folder; output = a working, tested agent
@@ -25,43 +25,53 @@ orchestration under small-model uncertainty. **Constraints:** small imperfect op
 | No deadline / submission channel / format | Ask recruiter; I assume a git repo + README. |
 | "Small open model" unspecified | Ollama `qwen2.5:3b-instruct` (agent) + `llama3.2:3b` (judge); backend swappable. |
 | "Fix, not full regeneration" | Fixes = parameter nudges + at most 1 appended learned rule per category; base prompt never regenerated. |
-| Does iteration 0 count toward "max 3"? | No: baseline + up to 3 fix iterations. |
+| Does iteration 0 count toward "max 3"? | No: baseline + up to 3 fix iterations (on the 80% split). |
 | Pass criterion for ambiguous cases | Answer with all key facts OR a clarifying question (score 0.7). |
-| Where do PDFs for demos come from | LLM-synthesised (prompts committed) + seeded CSV; PDFs/TXT/MD/CSV all load. |
+| Where do demo docs come from | Deterministic builder script (`scripts/build_demo_docs.py`): markdown HR policies, seeded CSV, real PDFs from a stdlib writer; no LLM needed. |
 | "Unattended" vs "interviews requester" | `--auto` answers questions with a neutral default; interactive CLI otherwise. |
 | Who is the "agent under test" model | Same small model as the factory; judge may differ. |
 | Tool registry content | calculator, csv_lookup, current_date, weather (open-meteo, keyless). |
 | Pass target | 0.9 pass-rate stops the loop (configurable). |
 
-## 3. Architecture and data flow
+## 3. v2 architecture ("zero trust": verify every LLM output in code)
 ```
-brief + docs -> [1 intake: <=5 Qs -> requirements] -> [2 groundability guard] -> [3 generator: prompt parts,
-retrieval params, tool gate, contract] -> [4 evalgen from 60-word gold passages] -> [5 judge self-test]
--> [6 loop: run evals -> judge -> classify -> targeted fix -> rerun, revert if worse, <=3] -> [7 report]
+brief + docs -> [1 inventory + conflict audit + gap diff (deterministic)] -> [2 intake <=5 Qs, conflict Q first]
+-> [3 groundability guard] -> [4 generator + strict tool gate] -> [5 stratified evals >=24, 80/20 split]
+-> [6 judge self-test] -> [7 optimiser on 80% (canary-gated, max 3)] -> [8 holdout @ baseline+final + report]
 ```
-**Key design choices (all aimed at small-model unreliability)**
-- *Code owns the guarantees, LLM owns the prose.* Question cap, tool whitelist, JSON contract, source validation, and refusal gate are code.
-- **Groundability:** IDF-weighted lexical coverage decides clear cases; LLM only arbitrates the grey zone. Unsupported topics are moved to must-refuse + become refusal eval cases; if *nothing* is supported the factory aborts.
-- **Tool gate:** LLM proposes, regex-evidence gate + CSV-presence check disposes -> an HR agent cannot get weather.
-- **Runtime:** BM25 (no embeddings: deterministic, no deps, works in review). Coverage gate refuses before the LLM is called when the corpus lacks the question's terms. Output contract enforced with JSON repair; invalid -> safe refusal. Uncited answers get deterministic source attribution or are suppressed.
-- **Eval generation:** key facts must appear *verbatim* in the source passage or the case is dropped (kills hallucinated test cases). Refusal questions with corpus coverage >=0.85 are dropped as probably answerable. Cross-doc cases pair passages from different documents.
-- **Judge:** deterministic per-fact match (numbers must match exactly) + sentence-level grounding vs retrieved context + citation check. LLM is optional and may only *upgrade* a missed fact if it returns a quote that really occurs in the answer. Pointwise per-fact yes/no => no position bias, little verbosity bias; separate judge model => less self-preference. **Judge self-test** feeds synthetic gold/bad/fabricated answers and flags the run if the judge errs.
-- **Optimizer:** classify -> top-2 categories -> one ladder rung each (query rewrite -> top_k+2 -> smaller chunks; min_coverage +-0.1; one learned rule). Same-parameter conflicts (wrong_refusal vs hallucination) are skipped, not oscillated. Revert on regression; stop on target, no fix left, two flat iterations, or budget.
-- **Report:** per-iteration scorecard, remaining failures grouped by category with examples, tool rejections, groundability flags, judge self-test, explicit limitations.
+### v1 -> v2 file-by-file
+| File | v2 change |
+|---|---|
+| `inventory.py` (new) | corpus inventory; brief-clause gap diff with statuses supported / supported_by_tool / partial / unsupported, missing terms, evidence doc |
+| `conflicts.py` (new) | contradiction + staleness auditor: sentence/CSV-row pairs from different files, shared entity/SKU or term overlap, same unit, different value; mutual-best pairing; supplier-vs-supplier = scoped difference; effective-date parsing decides "newer" |
+| `groundability.py` | tool-aware (`supported_by_tool`), merges brief-level gaps into `ungrounded_requests` |
+| `intake.py` | conflict question first, inventory/gaps/conflicts fed to the requirements prompt, `known_conflicts` + `conflict_policy` stored |
+| `tools.py`, `generator.py` | word-boundary triggers; tool kept only if proposed AND a must-answer topic evidences it; per-tool `required_by` justification; rejected tools logged |
+| `evalgen.py`, `prompts.py` | 7 strata, >=24 guarantee (LLM -> verified -> deterministic top-up), conflict traps, exact-source re-verification, stratified 80/20 split, prompts dumped per run |
+| `judge.py` | conflict-trap scoring, two live canaries, self-test covers conflicts |
+| `optimizer.py` | sees only the opt split; canary drift halts; conflict-specific fallback rule |
+| `agent.py` | effective dates in context, conflict policy in prompt, source names count as grounded text |
+| `factory.py`, `report.py`, `cli.py` | 8-stage flow, holdout + overfit verdict, JUDGE_DRIFT / OVERFIT_SUSPECTED in scorecard, `eval --split`, branding |
+| `scripts/build_demo_docs.py`, `make_pdf.py`, `examples/` | deterministic demo corpora (real PDFs via stdlib writer) with planted discrepancies; replaces LLM synthesis |
 
-**Edge cases handled:** empty/unreadable docs (error), single-document corpus (cross-doc falls back to two passages), <20 surviving cases (warning in report, not silent), malformed model JSON (repair then safe refusal), runtime exception on one case (logged, run continues), contradictory fix pressure, budget exhaustion, calculator injection (AST whitelist), citations to non-retrieved docs (stripped).
+### Key mechanics
+- **Gap diff:** brief split into clauses; each scored by IDF-weighted coverage against the corpus; clauses the docs lack but a registry tool provides (weather, calculator, date, csv) are `supported_by_tool`, not flagged.
+- **Conflict audit:** two sentences conflict if they come from different files, share >=3 terms with >=50% overlap (or the same SKU), use the same unit and share no value; each sentence only pairs with its best match. Confidence high/medium; only high is preferred for traps. The newer dated doc is a *hint*, not truth.
+- **Conflict trap pass rule:** answer surfaces both values and cites both docs, OR resolves to the newer doc's value citing it (conflict wording required if the stale value also appears). Silently stating the stale value fails.
+- **Holdout:** ceil(20%) cases, largest-remainder per stratum, deterministic hash order. Never classified, never used for fixes. `OVERFIT_SUSPECTED` if opt gain minus holdout gain > 15 pts, or holdout drops > 15 pts.
+- **Canaries:** every judge pass (each iteration, holdout baseline/final) scores two synthetic cases that must FAIL; any pass => `JUDGE_DRIFT`; baseline drift = no optimisation, iteration drift = revert + stop.
+- **Tool gate:** `weather` on an HR agent is impossible: the topic text must contain evidence. Brief-only mentions do not count.
 
-## 4. Testing
-`pytest tests` (20 tests, offline via MockLLM): calculator safety; JSON extraction; number-strict fact matching; grounding catches fabrication; chunking/BM25/coverage gate; question cap; HR agent never gets weather; csv tool needs a CSV; groundability flags/aborts; eval generator drops fabricated facts; judge self-test; LLM judge cannot invent quotes; failure classification for all 4 categories; optimizer improves/logs/reverts; runtime refuses off-topic, cites on-topic, survives garbage output; full end-to-end artifact check.
-**Validate with real models (you must run this; I could not in my sandbox, no Ollama):** run both demos, then (a) read 10 random eval cases by hand, (b) check judge verdicts on 10 cases, (c) rerun with a different seed (`evalgen seed`) to see score variance, (d) record latency/calls from REPORT.md "Cost".
-Sample (mock, 2-doc fixture): 14 cases, baseline 78.6% -> optimizer stops after two flat iterations, report lists the 3 remaining prompt_defect cases. Mock numbers prove plumbing, **not** model quality.
+## 4. Testing (35 offline tests, `pytest tests`)
+Core: registry has the 4 tools, safe calculator, word-boundary triggers, number-canonical fact matching, grounding, BM25/coverage gate, PDF loading+unwrap.
+Pipeline: question cap, optimiser improve/revert, agent refusal/citation/garbage output, end-to-end both demos.
+v2: inventory contents, gap diff (dental flagged, weather credited to tool), planted HR conflicts found (+stale, newer doc), CSV-vs-PDF mismatches found, supplier-vs-supplier scoped, no false positive on consistent docs, tool stripping, >=24 cases + strata + verbatim verification for both demos, guarantee with a dead model, no value leakage in conflict questions, conflict-trap scoring, 80/20 split, holdout artifacts, overfit verdict, canary pass/drift, optimiser halts on drift, CLI flags preserved.
+**Not testable offline:** real small-model quality. Run both demos, read 10 generated cases and 10 judge verdicts by hand, and check `Cost` in REPORT.md.
 
 ## 5. Interview talking points
-- **Thesis:** "distrust the pipeline": every LLM output that matters is validated by code (verbatim facts, whitelisted tools, quote-verified judge upgrades, judge self-test).
-- **Why BM25 not embeddings:** deterministic, zero-dependency, debuggable; the coverage score doubles as a refusal signal. Trade-off: weak on paraphrase; next step is hybrid with a small embedding model, gated by the same eval.
-- **Why lexical judge:** reproducible and immune to verbosity/position/self-preference; cost is paraphrase false-negatives (scores lean pessimistic on correctness). Mitigated by quote-verified LLM upgrade.
-- **Known bias I disclose:** eval set made by the same model family from the same docs -> optimistic; refusal cases are LLM-asserted unanswerable; n~24 so 1 case ~4%. Hence the report.
-- **Bottlenecks:** LLM calls (evalgen ~25, each eval run ~N, rewrite adds N) on CPU 3B models; budget flag + early stop.
-- **Overfitting risk:** optimizer tunes to its own eval set. Defences: bounded to 3 iterations, targeted/revertable changes, regression-safe `eval` command; extension: held-out split of the eval set.
-- **What I'd do next:** prompt tournament (generate 3 prompts, pick by eval), held-out eval split, hybrid retrieval, Streamlit UI, factory-vs-hand-written baseline.
-- **Be ready to explain:** the revert rule, why conflicts on `min_coverage` are skipped, how the self-test works, why `top_k` bump is a ladder.
+- **Thesis:** the LLM proposes, code disposes. Everything that gates trust is deterministic and unit-tested.
+- **Why conflicts matter:** real corpora contain stale duplicates; a RAG agent that silently picks one is the most realistic failure. The auditor makes the corpus's own inconsistencies a test stratum.
+- **Why a holdout with ~6 cases is still useful:** it cannot prove generalisation, but it can reveal when the loop tuned to its own set; report says it is noisy.
+- **Why canaries:** judge self-test runs once; canaries run on every pass, so a judge/model/config change that starts passing bad answers is caught mid-run.
+- **Known weaknesses (say them first):** lexical grounding can be fooled by copy-paste; BM25 misses paraphrase; "newer wins" is wrong for buyer-policy vs supplier-terms (only a hint, and surfacing both values also passes); conflict detection is heuristic (medium items can be false positives); eval cases come from the same model family; refusal cases are LLM-asserted unanswerable.
+- **Next steps:** prompt tournament scored on the opt split, hybrid retrieval, held-out docs for regression mode, Streamlit UI, hand-written baseline agent.

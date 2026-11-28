@@ -1,0 +1,139 @@
+{
+  "brief_clauses": [
+    {
+      "request": "the procurement",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "procurement_policy.pdf",
+      "tool": null
+    },
+    {
+      "request": "spare parts in the catalogue",
+      "status": "supported_by_tool",
+      "coverage": 0.64,
+      "missing_terms": [],
+      "evidence_doc": "supplier_terms_marinepro.pdf",
+      "tool": "csv_lookup"
+    },
+    {
+      "request": "quotes order totals supplier discounts",
+      "status": "supported",
+      "coverage": 0.67,
+      "missing_terms": [
+        "total"
+      ],
+      "evidence_doc": "supplier_terms_marinepro.pdf",
+      "tool": null
+    },
+    {
+      "request": "supplier payment terms",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "procurement_policy.pdf",
+      "tool": null
+    },
+    {
+      "request": "warranties",
+      "status": "supported",
+      "coverage": 1.0,
+      "missing_terms": [],
+      "evidence_doc": "procurement_policy.pdf",
+      "tool": null
+    },
+    {
+      "request": "checks the weather forecast at the dispatch port",
+      "status": "supported_by_tool",
+      "coverage": 0.01,
+      "missing_terms": [
+        "check",
+        "weather",
+        "forecast"
+      ],
+      "evidence_doc": "spares_catalogue.csv",
+      "tool": "weather_forecast"
+    },
+    {
+      "request": "delivery delays",
+      "status": "partial",
+      "coverage": 0.37,
+      "missing_terms": [
+        "delay"
+      ],
+      "evidence_doc": "procurement_policy.pdf",
+      "tool": null
+    },
+    {
+      "request": "dental insurance claims",
+      "status": "unsupported",
+      "coverage": 0.0,
+      "missing_terms": [
+        "dental",
+        "insuranc",
+        "claim"
+      ],
+      "evidence_doc": null,
+      "tool": null
+    }
+  ],
+  "topics": [
+    {
+      "topic": "spare part prices",
+      "coverage": 0.99,
+      "status": "supported",
+      "reason": "strong lexical coverage",
+      "evidence_doc": "procurement_policy.pdf",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "supplier payment terms",
+      "coverage": 1.0,
+      "status": "supported",
+      "reason": "strong lexical coverage",
+      "evidence_doc": "procurement_policy.pdf",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "supplier discounts",
+      "coverage": 0.99,
+      "status": "supported",
+      "reason": "strong lexical coverage",
+      "evidence_doc": "supplier_terms_marinepro.pdf",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "supplier lead times",
+      "coverage": 1.0,
+      "status": "supported",
+      "reason": "strong lexical coverage",
+      "evidence_doc": "spares_catalogue.csv",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "supplier warranties",
+      "coverage": 1.0,
+      "status": "supported",
+      "reason": "strong lexical coverage",
+      "evidence_doc": "procurement_policy.pdf",
+      "missing_terms": [],
+      "tool": null
+    },
+    {
+      "topic": "weather forecast at dispatch port",
+      "coverage": 0.01,
+      "status": "supported_by_tool",
+      "reason": "not in documents but provided by tool 'weather_forecast'",
+      "evidence_doc": "spares_catalogue.csv",
+      "missing_terms": [
+        "weather",
+        "forecast"
+      ],
+      "tool": "weather_forecast"
+    }
+  ]
+}

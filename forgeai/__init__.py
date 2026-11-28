@@ -1,2 +1,2 @@
-"""ForgeAI - an agent that builds, tests and improves agents."""
-__version__ = "1.0.0"
+"""ForgeAI — Zero-Trust Agent Factory (v2)."""
+__version__ = "2.0.0"

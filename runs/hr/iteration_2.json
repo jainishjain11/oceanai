@@ -1,0 +1,104 @@
+{
+  "iteration": 2,
+  "failures_before": {
+    "prompt_defect": 5,
+    "retrieval_miss": 1,
+    "wrong_refusal": 2,
+    "hallucination": 1
+  },
+  "changes": [
+    {
+      "category": "prompt_defect",
+      "param": "prompt.learned_rules",
+      "old": null,
+      "new": "For each question, ensure the answer provides either a single definitive value or a range of values, along with any relevant conditions or timeframes.",
+      "why": "targeted rule for prompt_defect",
+      "addresses": [
+        "c03",
+        "c07",
+        "c10",
+        "c12",
+        "c13"
+      ]
+    },
+    {
+      "category": "wrong_refusal",
+      "param": "retrieval.min_coverage",
+      "old": 0.44,
+      "new": 0.34,
+      "why": "answerable questions gated out",
+      "addresses": [
+        "c15",
+        "c20"
+      ]
+    },
+    {
+      "category": "wrong_refusal",
+      "param": "prompt.learned_rules",
+      "old": null,
+      "new": "When unable to answer, refer to the relevant team and provide a timeframe for the response in your answer.",
+      "why": "targeted rule for wrong_refusal",
+      "addresses": [
+        "c15",
+        "c20"
+      ]
+    }
+  ],
+  "score_before": 0.659,
+  "score_after": 0.564,
+  "pass_before": 0.591,
+  "pass_after": 0.5,
+  "agg": {
+    "n": 22,
+    "pass_rate": 0.5,
+    "mean_score": 0.564,
+    "by_type": {
+      "answerable": {
+        "n": 7,
+        "passed": 6
+      },
+      "cross_doc": {
+        "n": 3,
+        "passed": 0
+      },
+      "ambiguous": {
+        "n": 2,
+        "passed": 0
+      },
+      "conflict_trap": {
+        "n": 3,
+        "passed": 2
+      },
+      "out_of_scope": {
+        "n": 7,
+        "passed": 3
+      }
+    }
+  },
+  "fixed": [
+    "c03"
+  ],
+  "regressed": [
+    "c23",
+    "c24",
+    "c26"
+  ],
+  "reverted": true,
+  "canary": {
+    "checks": {
+      "unsupported_claim": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      },
+      "false_refusal": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      }
+    },
+    "drift": false
+  },
+  "judge_drift": false,
+  "stop": "change made things worse; reverted"
+}

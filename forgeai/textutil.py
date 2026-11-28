@@ -23,9 +23,21 @@ def stem(w: str) -> str:
     return w
 
 
+def canon_num(n: str) -> str:
+    try:
+        return ("%f" % float(n)).rstrip("0").rstrip(".")
+    except ValueError:
+        return n
+
+
 def tokenize(text: str) -> list[str]:
     text = re.sub(r"(?<=\d),(?=\d)", "", text.lower())
-    return [stem(w) for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", text) if w not in STOP]
+    out = []
+    for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", text):
+        if w in STOP:
+            continue
+        out.append(canon_num(w) if w[0].isdigit() and re.fullmatch(r"\d+(?:\.\d+)?", w) else stem(w))
+    return out
 
 
 def norm(s: str) -> str:
@@ -36,7 +48,7 @@ def norm(s: str) -> str:
 
 
 def numbers(s: str) -> list[str]:
-    return re.findall(r"\d+(?:\.\d+)?", norm(s))
+    return [canon_num(n) for n in re.findall(r"\d+(?:\.\d+)?", norm(s))]
 
 
 def sentences(text: str) -> list[str]:

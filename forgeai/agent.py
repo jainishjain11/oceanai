@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json, os, re
 from . import prompts as P
+from .conflicts import effective_date
 from .docs import chunk_documents, load_folder
 from .retrieval import Index
 from .textutil import grounding, sentences, tokenize
@@ -20,6 +21,7 @@ class Agent:
         r = definition["retrieval"]
         self.chunks = chunk_documents(self.docs, int(r["chunk_words"]), int(r["overlap"]))
         self.index = Index(self.chunks)
+        self.eff = {d.name: effective_date(d.text) for d in self.docs if d.kind != "csv"}
         self.ctx = {"csv_files": [d.path for d in self.docs if d.kind == "csv"]}
 
     @classmethod
@@ -73,9 +75,10 @@ class Agent:
         if coverage < float(r["min_coverage"]) and not tool:
             return self._refuse("low retrieval coverage", trace, retrieved)
 
-        ctx_lines = [f"[S{i+1}] (source: {h.chunk.doc}) {re.sub(r'\s+', ' ', h.chunk.text)}"
+        ctx_lines = [f"[S{i+1}] (source: {h.chunk.doc}{', effective ' + self.eff[h.chunk.doc] if self.eff.get(h.chunk.doc) else ''}) "
+                     f"{re.sub(r'\s+', ' ', h.chunk.text)}"
                      for i, h in enumerate(hits)]
-        context_text = " ".join(h.chunk.text for h in hits)
+        context_text = " ".join(f"{h.chunk.doc} {h.chunk.text}" for h in hits)   # source names count as supported text
         tools_block = f"TOOL RESULTS:\n{tool['tool']}: {tool['result']}" if tool else ""
         if tool:
             context_text += " " + tool["result"]

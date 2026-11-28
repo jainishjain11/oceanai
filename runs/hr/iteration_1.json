@@ -1,0 +1,111 @@
+{
+  "iteration": 1,
+  "failures_before": {
+    "prompt_defect": 7,
+    "retrieval_miss": 1,
+    "wrong_refusal": 1,
+    "hallucination": 4
+  },
+  "changes": [
+    {
+      "category": "prompt_defect",
+      "param": "prompt.learned_rules",
+      "old": null,
+      "new": "Ensure answers include only the exact numerical value when requested, and format it as 'X days' or 'X days' without additional context.",
+      "why": "targeted rule for prompt_defect",
+      "addresses": [
+        "c01",
+        "c07",
+        "c08",
+        "c10",
+        "c12",
+        "c13",
+        "c20"
+      ]
+    },
+    {
+      "category": "hallucination",
+      "param": "retrieval.min_coverage",
+      "old": 0.34,
+      "new": 0.44,
+      "why": "unanswerable questions passed the gate",
+      "addresses": [
+        "c21",
+        "c23",
+        "c24",
+        "c26"
+      ]
+    },
+    {
+      "category": "hallucination",
+      "param": "prompt.learned_rules",
+      "old": null,
+      "new": "Refuse answers that do not directly address the prompt or provide specific, verifiable information from the given context.",
+      "why": "targeted rule for hallucination",
+      "addresses": [
+        "c21",
+        "c23",
+        "c24",
+        "c26"
+      ]
+    }
+  ],
+  "score_before": 0.495,
+  "score_after": 0.659,
+  "pass_before": 0.409,
+  "pass_after": 0.591,
+  "agg": {
+    "n": 22,
+    "pass_rate": 0.591,
+    "mean_score": 0.659,
+    "by_type": {
+      "answerable": {
+        "n": 7,
+        "passed": 5
+      },
+      "cross_doc": {
+        "n": 3,
+        "passed": 0
+      },
+      "ambiguous": {
+        "n": 2,
+        "passed": 0
+      },
+      "conflict_trap": {
+        "n": 3,
+        "passed": 2
+      },
+      "out_of_scope": {
+        "n": 7,
+        "passed": 6
+      }
+    }
+  },
+  "fixed": [
+    "c01",
+    "c08",
+    "c23",
+    "c24",
+    "c26"
+  ],
+  "regressed": [
+    "c03"
+  ],
+  "reverted": false,
+  "canary": {
+    "checks": {
+      "unsupported_claim": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      },
+      "false_refusal": {
+        "expected": "fail",
+        "got": "fail",
+        "ok": true
+      }
+    },
+    "drift": false
+  },
+  "judge_drift": false
+}

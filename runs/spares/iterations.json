@@ -1,0 +1,262 @@
+[
+  {
+    "iteration": 0,
+    "definition_version": 0,
+    "agg": {
+      "n": 23,
+      "pass_rate": 0.261,
+      "mean_score": 0.326,
+      "by_type": {
+        "answerable": {
+          "n": 8,
+          "passed": 4
+        },
+        "cross_doc": {
+          "n": 3,
+          "passed": 0
+        },
+        "ambiguous": {
+          "n": 3,
+          "passed": 0
+        },
+        "conflict_trap": {
+          "n": 3,
+          "passed": 0
+        },
+        "out_of_scope": {
+          "n": 6,
+          "passed": 2
+        }
+      }
+    },
+    "changes": [],
+    "note": "baseline",
+    "canary": {
+      "checks": {
+        "unsupported_claim": {
+          "expected": "fail",
+          "got": "fail",
+          "ok": true
+        },
+        "false_refusal": {
+          "expected": "fail",
+          "got": "fail",
+          "ok": true
+        }
+      },
+      "drift": false
+    },
+    "judge_drift": false
+  },
+  {
+    "iteration": 1,
+    "failures_before": {
+      "prompt_defect": 5,
+      "retrieval_miss": 2,
+      "wrong_refusal": 5,
+      "hallucination": 5
+    },
+    "changes": [
+      {
+        "category": "prompt_defect",
+        "param": "prompt.learned_rules",
+        "old": null,
+        "new": "For questions asking for a single numerical value, ensure the answer is a JSON object with a single key-value pair containing the number.",
+        "why": "targeted rule for prompt_defect",
+        "addresses": [
+          "c01",
+          "c02",
+          "c07",
+          "c10",
+          "c14"
+        ]
+      },
+      {
+        "category": "wrong_refusal",
+        "param": "retrieval.min_coverage",
+        "old": 0.34,
+        "new": 0.24,
+        "why": "answerable questions gated out",
+        "addresses": [
+          "c13",
+          "c16",
+          "c17",
+          "c19",
+          "c20"
+        ]
+      },
+      {
+        "category": "wrong_refusal",
+        "param": "prompt.learned_rules",
+        "old": null,
+        "new": "If the question cannot be directly answered, provide default or hypothetical information based on common data, avoiding complete refusal.",
+        "why": "targeted rule for wrong_refusal",
+        "addresses": [
+          "c13",
+          "c16",
+          "c17",
+          "c19",
+          "c20"
+        ]
+      }
+    ],
+    "score_before": 0.326,
+    "score_after": 0.348,
+    "pass_before": 0.261,
+    "pass_after": 0.348,
+    "agg": {
+      "n": 23,
+      "pass_rate": 0.348,
+      "mean_score": 0.348,
+      "by_type": {
+        "answerable": {
+          "n": 8,
+          "passed": 5
+        },
+        "cross_doc": {
+          "n": 3,
+          "passed": 0
+        },
+        "ambiguous": {
+          "n": 3,
+          "passed": 0
+        },
+        "conflict_trap": {
+          "n": 3,
+          "passed": 1
+        },
+        "out_of_scope": {
+          "n": 6,
+          "passed": 2
+        }
+      }
+    },
+    "fixed": [
+      "c01",
+      "c18"
+    ],
+    "regressed": [],
+    "reverted": false,
+    "canary": {
+      "checks": {
+        "unsupported_claim": {
+          "expected": "fail",
+          "got": "fail",
+          "ok": true
+        },
+        "false_refusal": {
+          "expected": "fail",
+          "got": "fail",
+          "ok": true
+        }
+      },
+      "drift": false
+    },
+    "judge_drift": false
+  },
+  {
+    "iteration": 2,
+    "failures_before": {
+      "prompt_defect": 6,
+      "retrieval_miss": 2,
+      "wrong_refusal": 3,
+      "hallucination": 4
+    },
+    "changes": [
+      {
+        "category": "prompt_defect",
+        "param": "prompt.learned_rules",
+        "old": null,
+        "new": "Ensure all responses match the exact format and include all requested information without additional context or units.",
+        "why": "targeted rule for prompt_defect",
+        "addresses": [
+          "c02",
+          "c07",
+          "c10",
+          "c13",
+          "c14",
+          "c19"
+        ]
+      },
+      {
+        "category": "hallucination",
+        "param": "retrieval.min_coverage",
+        "old": 0.24,
+        "new": 0.34,
+        "why": "unanswerable questions passed the gate",
+        "addresses": [
+          "c22",
+          "c23",
+          "c25",
+          "c26"
+        ]
+      },
+      {
+        "category": "hallucination",
+        "param": "prompt.learned_rules",
+        "old": null,
+        "new": "If the response requires providing personal data or specific information not previously discussed, respond with a refusal: 'I'm sorry, but I don't have the specific information you're looking for.'",
+        "why": "targeted rule for hallucination",
+        "addresses": [
+          "c22",
+          "c23",
+          "c25",
+          "c26"
+        ]
+      }
+    ],
+    "score_before": 0.348,
+    "score_after": 0.304,
+    "pass_before": 0.348,
+    "pass_after": 0.304,
+    "agg": {
+      "n": 23,
+      "pass_rate": 0.304,
+      "mean_score": 0.304,
+      "by_type": {
+        "answerable": {
+          "n": 8,
+          "passed": 5
+        },
+        "cross_doc": {
+          "n": 3,
+          "passed": 0
+        },
+        "ambiguous": {
+          "n": 3,
+          "passed": 0
+        },
+        "conflict_trap": {
+          "n": 3,
+          "passed": 0
+        },
+        "out_of_scope": {
+          "n": 6,
+          "passed": 2
+        }
+      }
+    },
+    "fixed": [],
+    "regressed": [
+      "c18"
+    ],
+    "reverted": true,
+    "canary": {
+      "checks": {
+        "unsupported_claim": {
+          "expected": "fail",
+          "got": "fail",
+          "ok": true
+        },
+        "false_refusal": {
+          "expected": "fail",
+          "got": "fail",
+          "ok": true
+        }
+      },
+      "drift": false
+    },
+    "judge_drift": false,
+    "stop": "change made things worse; reverted"
+  }
+]

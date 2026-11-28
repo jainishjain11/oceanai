@@ -12,6 +12,7 @@ CATS = ("retrieval_miss", "wrong_refusal", "hallucination", "prompt_defect")
 TEMPLATES = {
     "wrong_refusal": "If the context contains relevant information, answer with what it states (note anything missing); refuse only when it has nothing relevant.",
     "hallucination": "State only facts present in the context. If a requested detail is absent, say so and set refused=true instead of guessing.",
+    "conflict": "When sources give different values for the same item, state both with their sources, say they disagree, and prefer the more recent dated document.",
     "prompt_defect": "Quote exact figures, names and durations from the context and cite the source document for every answer.",
 }
 
@@ -73,7 +74,8 @@ def apply_fixes(defn: dict, by_cat: dict, llm: LLM):
             ex = [f"{c['question']} -> {j['answer'][:100]!r} -> expected {c['key_facts'] or 'REFUSAL'}" for c, _, j in items]
             parts = d["prompt_parts"]
             if len(parts["learned_rules"]) < 5:
-                rule = _rule(llm, cat, ex, parts["learned_rules"])
+                kind = "conflict" if cat == "prompt_defect" and all(c["type"] == "conflict_trap" for c, _, _ in items) else cat
+                rule = _rule(llm, kind, ex, parts["learned_rules"])
                 if rule:
                     parts["learned_rules"].append(rule)
                     change("prompt.learned_rules", None, rule, f"targeted rule for {cat}")
@@ -83,12 +85,17 @@ def apply_fixes(defn: dict, by_cat: dict, llm: LLM):
 
 
 def optimize(defn, cases, run_eval, llm, max_iters=3, target=0.9, min_gain=0.01, log=print):
-    """run_eval(definition) -> (results, judged). Returns (best_def, iteration_log, final_results, final_judged)."""
+    """run_eval(definition) -> (results, judged, canary). `cases` must be the OPTIMISATION split only; the blind holdout
+    never reaches this function. Halts if a judge canary fails (JUDGE_DRIFT). Returns (best_def, log, results, judged)."""
     iters, cur, stalls = [], defn, 0
-    res, jud = run_eval(cur)
+    res, jud, can = run_eval(cur)
     agg = Judge.aggregate(jud)
-    iters.append({"iteration": 0, "definition_version": cur.get("version", 0), "agg": agg, "changes": [], "note": "baseline"})
-    log(f"iter 0 baseline: pass_rate={agg['pass_rate']} score={agg['mean_score']}")
+    iters.append({"iteration": 0, "definition_version": cur.get("version", 0), "agg": agg, "changes": [],
+                  "note": "baseline", "canary": can, "judge_drift": can["drift"]})
+    log(f"iter 0 baseline: pass_rate={agg['pass_rate']} score={agg['mean_score']} canary_drift={can['drift']}")
+    if can["drift"]:
+        iters[-1]["stop"] = "JUDGE_DRIFT at baseline: judge failed a canary, optimisation not attempted"
+        return cur, iters, res, jud
     for i in range(1, max_iters + 1):
         by_cat = defaultdict(list)
         for c, r, j in zip(cases, res, jud):
@@ -104,7 +111,7 @@ def optimize(defn, cases, run_eval, llm, max_iters=3, target=0.9, min_gain=0.01,
             iters[-1]["stop"] = "no remaining automatic fix for: " + ", ".join(counts)
             break
         try:
-            res2, jud2 = run_eval(new_def)
+            res2, jud2, can2 = run_eval(new_def)
         except BudgetExceeded:
             iters[-1]["stop"] = "budget exhausted"
             break
@@ -115,8 +122,12 @@ def optimize(defn, cases, run_eval, llm, max_iters=3, target=0.9, min_gain=0.01,
                  "score_before": agg["mean_score"], "score_after": agg2["mean_score"],
                  "pass_before": agg["pass_rate"], "pass_after": agg2["pass_rate"], "agg": agg2,
                  "fixed": sorted(after_pass - before_pass), "regressed": sorted(before_pass - after_pass),
-                 "reverted": False}
+                 "reverted": False, "canary": can2, "judge_drift": can2["drift"]}
         log(f"iter {i}: {counts} -> pass {agg['pass_rate']}->{agg2['pass_rate']} score {agg['mean_score']}->{agg2['mean_score']}")
+        if can2["drift"]:
+            entry["reverted"], entry["stop"] = True, "JUDGE_DRIFT: canary failed, scores untrustworthy; change reverted"
+            iters.append(entry)
+            break
         if agg2["mean_score"] < agg["mean_score"] or agg2["pass_rate"] < agg["pass_rate"]:
             entry["reverted"], entry["stop"] = True, "change made things worse; reverted"
             iters.append(entry)

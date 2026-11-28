@@ -1,0 +1,184 @@
+{
+  "documents": [
+    {
+      "doc": "employee_handbook_2023.md",
+      "effective_date": "2023-03-01",
+      "owner": null,
+      "age_months": 44,
+      "stale": true,
+      "undated": false
+    },
+    {
+      "doc": "leave_policy.md",
+      "effective_date": "2025-01-01",
+      "owner": null,
+      "age_months": 22,
+      "stale": false,
+      "undated": false
+    },
+    {
+      "doc": "remote_work_policy.md",
+      "effective_date": "2024-06-01",
+      "owner": null,
+      "age_months": 29,
+      "stale": true,
+      "undated": false
+    },
+    {
+      "doc": "travel_expenses_policy.md",
+      "effective_date": "2025-02-01",
+      "owner": null,
+      "age_months": 21,
+      "stale": false,
+      "undated": false
+    }
+  ],
+  "conflicts": [
+    {
+      "docs": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "unit": "day",
+      "topic": "full time shore staff paid annual leave calendar",
+      "shared_terms": [
+        "annual",
+        "calendar",
+        "full",
+        "leav",
+        "paid",
+        "shor",
+        "staff",
+        "tim"
+      ],
+      "sentence_a": "Full-time shore staff are entitled to 25 days of paid annual leave per calendar year.",
+      "sentence_b": "All full-time shore staff receive 28 days of paid annual leave per calendar year.",
+      "raw_a": "25 days",
+      "raw_b": "28 days",
+      "value_a": 25.0,
+      "value_b": 28.0,
+      "confidence": "high",
+      "effective_a": "2023-03-01",
+      "effective_b": "2025-01-01",
+      "newer_doc": "leave_policy.md",
+      "newer_raw": "28 days",
+      "id": "x01"
+    },
+    {
+      "docs": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "unit": "day",
+      "topic": "medical certificate required after consecutive sickness absence",
+      "shared_terms": [
+        "absenc",
+        "after",
+        "certificat",
+        "consecutiv",
+        "medical",
+        "requir",
+        "sickness"
+      ],
+      "sentence_a": "A medical certificate is required after 5 consecutive days of sickness absence.",
+      "sentence_b": "A medical certificate is required after 3 consecutive days of sickness absence.",
+      "raw_a": "5 consecutive days",
+      "raw_b": "3 consecutive days",
+      "value_a": 5.0,
+      "value_b": 3.0,
+      "confidence": "high",
+      "effective_a": "2023-03-01",
+      "effective_b": "2025-01-01",
+      "newer_doc": "leave_policy.md",
+      "newer_raw": "3 consecutive days",
+      "id": "x02"
+    },
+    {
+      "docs": [
+        "employee_handbook_2023.md",
+        "remote_work_policy.md"
+      ],
+      "unit": "day",
+      "topic": "shore staff work remotely manager approval",
+      "shared_terms": [
+        "approval",
+        "manager",
+        "remotely",
+        "shor",
+        "staff",
+        "work"
+      ],
+      "sentence_a": "Shore staff may work remotely up to 3 days per week with manager approval.",
+      "sentence_b": "Shore staff may work remotely up to 2 days per week with manager approval.",
+      "raw_a": "3 days",
+      "raw_b": "2 days",
+      "value_a": 3.0,
+      "value_b": 2.0,
+      "confidence": "high",
+      "effective_a": "2023-03-01",
+      "effective_b": "2024-06-01",
+      "newer_doc": "remote_work_policy.md",
+      "newer_raw": "2 days",
+      "id": "x03"
+    },
+    {
+      "docs": [
+        "employee_handbook_2023.md",
+        "leave_policy.md"
+      ],
+      "unit": "day",
+      "topic": "unused annual leave next calendar",
+      "shared_terms": [
+        "annual",
+        "calendar",
+        "leav",
+        "next",
+        "unus"
+      ],
+      "sentence_a": "Employees may carry over up to 3 days of unused annual leave into the next calendar year.",
+      "sentence_b": "Unused annual leave of up to 5 days may be carried over into the next calendar year.",
+      "raw_a": "3 days",
+      "raw_b": "5 days",
+      "value_a": 3.0,
+      "value_b": 5.0,
+      "confidence": "high",
+      "effective_a": "2023-03-01",
+      "effective_b": "2025-01-01",
+      "newer_doc": "leave_policy.md",
+      "newer_raw": "5 days",
+      "id": "x04"
+    },
+    {
+      "docs": [
+        "employee_handbook_2023.md",
+        "travel_expenses_policy.md"
+      ],
+      "unit": "day",
+      "topic": "expense receipts submitted within",
+      "shared_terms": [
+        "expens",
+        "receipt",
+        "submitt",
+        "within"
+      ],
+      "sentence_a": "Expense receipts must be submitted within 60 days of the expense.",
+      "sentence_b": "Receipts must be submitted within 30 days of the expense.",
+      "raw_a": "60 days",
+      "raw_b": "30 days",
+      "value_a": 60.0,
+      "value_b": 30.0,
+      "confidence": "high",
+      "effective_a": "2023-03-01",
+      "effective_b": "2025-02-01",
+      "newer_doc": "travel_expenses_policy.md",
+      "newer_raw": "30 days",
+      "id": "x05"
+    }
+  ],
+  "scoped_differences": [],
+  "stale_documents": [
+    "employee_handbook_2023.md",
+    "remote_work_policy.md"
+  ],
+  "undated_documents": []
+}

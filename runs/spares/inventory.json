@@ -1,0 +1,195 @@
+{
+  "documents": [
+    {
+      "doc": "procurement_policy.pdf",
+      "kind": "text",
+      "words": 60,
+      "topics": [
+        "supplier",
+        "approvals",
+        "procurement",
+        "date",
+        "payment",
+        "terms",
+        "standard",
+        "days",
+        "above",
+        "require",
+        "fleet",
+        "superintendent"
+      ],
+      "entities": [
+        "Procurement Policy",
+        "Blue Harbour Shipping Effective",
+        "USD",
+        "Fleet Superintendent"
+      ],
+      "skus": [],
+      "dates": [
+        "2025-01-01"
+      ],
+      "quantities": [
+        "60 days",
+        "5,000 USD",
+        "12 months"
+      ]
+    },
+    {
+      "doc": "spares_catalogue.csv",
+      "kind": "csv",
+      "words": 314,
+      "rows": 60,
+      "columns": {
+        "sku": {
+          "type": "text",
+          "distinct": 60,
+          "values": [
+            "SP-1000",
+            "SP-1001",
+            "SP-1002",
+            "..."
+          ]
+        },
+        "description": {
+          "type": "text",
+          "distinct": 49,
+          "values": [
+            "Air filter type 6",
+            "Air filter type 7",
+            "Bilge pump type 1",
+            "..."
+          ]
+        },
+        "category": {
+          "type": "text",
+          "distinct": 4,
+          "values": [
+            "Filter",
+            "Gasket",
+            "Pump",
+            "Seal"
+          ]
+        },
+        "supplier": {
+          "type": "text",
+          "distinct": 2,
+          "values": [
+            "MarinePro Supplies",
+            "OceanParts Ltd"
+          ]
+        },
+        "unit_price_usd": {
+          "type": "numeric",
+          "min": 23.99,
+          "max": 889.32
+        },
+        "stock": {
+          "type": "numeric",
+          "min": 0.0,
+          "max": 40.0
+        },
+        "lead_time_days": {
+          "type": "numeric",
+          "min": 3.0,
+          "max": 30.0
+        },
+        "dispatch_port": {
+          "type": "text",
+          "distinct": 4,
+          "values": [
+            "Dubai",
+            "Houston",
+            "Rotterdam",
+            "Singapore"
+          ]
+        }
+      },
+      "sample_skus": [
+        "SP-1000",
+        "SP-1001",
+        "SP-1002",
+        "SP-1003",
+        "SP-1004"
+      ]
+    },
+    {
+      "doc": "supplier_terms_marinepro.pdf",
+      "kind": "text",
+      "words": 123,
+      "topics": [
+        "item",
+        "catalogue",
+        "order",
+        "marinepro",
+        "units",
+        "more",
+        "receive",
+        "discount",
+        "type",
+        "supplies",
+        "quoted",
+        "days"
+      ],
+      "entities": [
+        "USD",
+        "MarinePro",
+        "SP",
+        "Supply Terms",
+        "Blue Harbour Shipping Effective"
+      ],
+      "skus": [
+        "SP-1000",
+        "SP-1001"
+      ],
+      "dates": [
+        "2025-03-01"
+      ],
+      "quantities": [
+        "30 days",
+        "500 USD",
+        "10 units",
+        "5%",
+        "25 units",
+        "8%",
+        "10%",
+        "12 months"
+      ]
+    },
+    {
+      "doc": "supplier_terms_oceanparts.pdf",
+      "kind": "text",
+      "words": 71,
+      "topics": [
+        "oceanparts",
+        "ltd",
+        "shipping",
+        "order",
+        "terms",
+        "date",
+        "payment",
+        "days",
+        "hazardous",
+        "goods",
+        "approved",
+        "carriers"
+      ],
+      "entities": [
+        "OceanParts",
+        "Supply Terms",
+        "Blue Harbour Shipping Effective",
+        "USD"
+      ],
+      "skus": [],
+      "dates": [
+        "2024-01-15"
+      ],
+      "quantities": [
+        "45 days",
+        "300 USD",
+        "15%",
+        "5 days",
+        "6 months"
+      ]
+    }
+  ]
+}

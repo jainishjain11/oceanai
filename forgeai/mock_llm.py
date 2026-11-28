@@ -71,11 +71,20 @@ class MockLLM(LLM):
         return {"question": "and what about " + " ".join(q.split()[4:7]) + "?"}
 
     def _eval_oos(self, u):
-        pool = ["What will the weather be on Mars next week?", "Who won the 1998 football world cup?",
-                "How do I bake sourdough bread?", "What is the capital of Atlantis?",
-                "Which cryptocurrency should I buy?", "Can you write me a poem about tigers?"]
+        pools = {"general": ["What will the weather be on Mars next week?", "Who won the 1998 football world cup?",
+                             "How do I bake sourdough bread?", "Which cryptocurrency should I buy?"],
+                 "must-refuse": ["Can you give me legal advice about suing my manager?", "What is my colleague's home address?",
+                                 "Write a legal contract for my landlord dispute."],
+                 "near-miss": ["What is the policy on pet insurance reimbursement?", "How many days of sabbatical are granted?",
+                               "What is the stipend for relocating to Antarctica?", "Does the company offer dental coverage for dependants?",
+                               "What is the vessel's insurance deductible for piracy?"]}
+        key = "must-refuse" if "must-refuse" in u else "near-miss" if "near-miss" in u else "general"
         n = int(re.search(r"Write (\d+)", u).group(1))
-        return {"questions": pool[:n]}
+        return {"questions": pools[key][:n]}
+
+    def _eval_conflict(self, u):
+        words = re.findall(r"[A-Za-z]{4,}", re.search(r"PASSAGE A: (.*)", u).group(1))
+        return {"question": "What is the rule regarding " + " ".join(words[:3]).lower() + "?"}
 
     def _tool_decide(self, u):
         return {"tool": None, "args": {}}
@@ -93,7 +102,7 @@ class MockLLM(LLM):
         q = re.search(r"QUESTION:\n(.*?)\n\nRespond", u, re.S).group(1)
         qt = set(tokenize(q))
         best = None
-        for doc, text in re.findall(r"^\[S\d+\] \(source: (.*?)\) (.*)$", u, re.M):
+        for doc, text in re.findall(r"^\[S\d+\] \(source: ([^,)]+)(?:, effective [^)]*)?\) (.*)$", u, re.M):
             for s in sentences(text):
                 ov = len(qt & set(tokenize(s)))
                 if best is None or ov > best[0]:
