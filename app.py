@@ -137,22 +137,120 @@ section[data-testid="stSidebar"] h1,
 section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3,
 section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p {{ color: var(--text); }}
-div[data-testid="stAlert"] {{
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span {{ color: var(--text); }}
+
+/* Alerts (st.success / st.warning / st.info / st.error) */
+div[data-testid="stAlert"],
+div[data-testid="stAlert"] > div {{
   background-color: var(--card-alt) !important;
   border: 1px solid var(--border) !important;
   color: var(--text) !important;
+  border-radius: 8px !important;
 }}
-div[data-testid="stAlert"] * {{ color: var(--text) !important; }}
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] div {{ color: var(--text) !important; }}
+
+/* Selectboxes, Inputs & Popovers */
 div[data-baseweb="select"] > div,
 div[data-baseweb="input"] > div,
-textarea {{
+div[data-baseweb="base-input"] > div,
+textarea,
+input {{
   background-color: var(--card) !important;
   color: var(--text) !important;
   border-color: var(--border) !important;
 }}
 div[data-baseweb="select"] span,
-div[data-baseweb="select"] input {{
+div[data-baseweb="select"] input,
+div[data-baseweb="select"] svg {{
+  color: var(--text) !important;
+  fill: var(--text) !important;
+}}
+div[data-baseweb="popover"],
+ul[role="listbox"],
+li[role="option"] {{
+  background-color: var(--card) !important;
+  color: var(--text) !important;
+}}
+li[role="option"]:hover {{
+  background-color: var(--card-alt) !important;
+}}
+
+/* Chat Input & Bottom Bar */
+div[data-testid="stBottom"],
+div[data-testid="stBottom"] > div {{
+  background-color: var(--bg) !important;
+}}
+div[data-testid="stChatInput"],
+div[data-testid="stChatInput"] > div {{
+  background-color: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+}}
+div[data-testid="stChatInput"] textarea {{
+  background-color: var(--card) !important;
+  color: var(--text) !important;
+}}
+div[data-testid="stChatInput"] textarea::placeholder {{
+  color: var(--muted) !important;
+  opacity: 1 !important;
+}}
+div[data-testid="stChatInput"] button {{
+  background-color: var(--accent) !important;
+  color: #FFFFFF !important;
+}}
+
+/* Buttons */
+.stButton > button,
+.stDownloadButton > button,
+button[data-testid="stBaseButton-secondary"] {{
+  border-radius: 8px !important;
+  border: 1px solid var(--border) !important;
+  background-color: var(--card) !important;
+  color: var(--text) !important;
+  font-weight: 500 !important;
+  font-size: 0.84rem !important;
+}}
+.stButton > button p,
+.stDownloadButton > button p,
+button[data-testid="stBaseButton-secondary"] p {{
+  color: var(--text) !important;
+}}
+.stButton > button:hover,
+.stDownloadButton > button:hover,
+button[data-testid="stBaseButton-secondary"]:hover {{
+  background-color: var(--card-alt) !important;
+  border-color: var(--accent) !important;
+}}
+.stButton > button[kind="primary"],
+button[data-testid="stBaseButton-primary"] {{
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #FFFFFF !important;
+}}
+.stButton > button[kind="primary"] p,
+button[data-testid="stBaseButton-primary"] p {{
+  color: #FFFFFF !important;
+}}
+
+/* Expanders & Metrics */
+div[data-testid="stExpander"],
+div[data-testid="stExpander"] details,
+div[data-testid="stExpander"] summary {{
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  border-radius: 10px;
+}}
+div[data-testid="stMetric"] {{
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+}}
+div[data-testid="stMetric"] * {{
   color: var(--text) !important;
 }}
 h1, h2, h3, h4, h5, h6, p, label, .stMarkdown {{ color: var(--text); }}
@@ -194,10 +292,6 @@ h1, h2, h3, h4, h5, h6, p, label, .stMarkdown {{ color: var(--text); }}
 .stTabs [data-baseweb="tab-list"] {{ gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 2px; }}
 .stTabs [data-baseweb="tab"] {{ background: transparent; border-radius: 6px 6px 0 0; padding: 8px 14px; font-size: 0.86rem; font-weight: 500; color: var(--muted); }}
 .stTabs [aria-selected="true"] {{ color: var(--accent) !important; font-weight: 600; }}
-.stButton > button {{ border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 500; font-size: 0.84rem; }}
-.stButton > button[kind="primary"] {{ background-color: var(--accent); border-color: var(--accent); color: #FFFFFF; }}
-.stDownloadButton > button {{ border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.82rem; font-weight: 500; }}
-div[data-testid="stExpander"] {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; }}
 code, pre {{ font-family: 'JetBrains Mono', monospace; }}
 .fg-mono-box {{
   background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
