@@ -1,4 +1,4 @@
-"""UI-independent helpers for app.py. NO Streamlit import here (so they are unit-testable and the core
+﻿"""UI-independent helpers for app.py. NO Streamlit import here (so they are unit-testable and the core
 `forgeai` package stays Streamlit-free)."""
 from __future__ import annotations
 import io, json, os, tempfile, threading, time, zipfile
@@ -46,7 +46,7 @@ def discover_runs() -> dict:
 
 def _read(path: str, as_json: bool = False):
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8", errors="replace") as f:
             return json.load(f) if as_json else f.read()
     except (OSError, ValueError):
         return None
@@ -204,3 +204,4 @@ class BuildJob:
             self.status = "done"
         except Exception as e:                               # FactoryAbort, BudgetExceeded, LLMError ...
             self.error, self.status = f"{type(e).__name__}: {e}", "error"
+
